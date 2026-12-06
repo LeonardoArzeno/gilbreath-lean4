@@ -1,0 +1,41 @@
+Compilação (PowerShell, na raiz do projeto Gilbreath), sem `lake build`
+(o `lake build` tentaria recompilar o Mathlib).
+
+Tudo de uma vez (cerca de 4 minutos neste PC):
+
+  powershell -ExecutionPolicy Bypass -File .\compila_tudo.ps1
+
+O script compila, nesta ordem, gerando cada .olean em .lake\build\lib\lean\Gilbreath:
+
+  TeoremaInverso -> Persistencia -> BaseCombinatoria -> CriterioDeterministico
+  LinhasDoCodigo -> CortesNosPrimos -> ContagemTorres -> FugaGeometrica
+  CramerGranville -> AbsorcaoCaixa -> RodaCrescente -> CaixaEstrutura
+
+e depois Gilbreath.lean (importa todos) e Verificacao.lean (imprime os axiomas dos teoremas
+principais; saída esperada: só propext, Classical.choice, Quot.sound).
+
+Um módulo de cada vez (exemplo):
+
+  $env:PATH = "$env:USERPROFILE\.elan\bin;" + $env:PATH
+  New-Item -ItemType Directory -Force .lake\build\lib\lean\Gilbreath
+  lake env lean --root=. -o .lake/build/lib/lean/Gilbreath/TeoremaInverso.olean Gilbreath/TeoremaInverso.lean
+
+Arquivos complementares do Paper 2 (só importam o Mathlib; cada um sozinho):
+
+  lake env lean Complementos/AcaoNosPares.lean
+  lake env lean Complementos/DicionarioRaizMista.lean
+
+Dependências entre módulos:
+  Persistencia           <- TeoremaInverso
+  BaseCombinatoria       <- TeoremaInverso, Persistencia
+  CriterioDeterministico <- BaseCombinatoria
+  LinhasDoCodigo         (só Mathlib)
+  CortesNosPrimos        <- BaseCombinatoria, LinhasDoCodigo
+  ContagemTorres         <- BaseCombinatoria
+  FugaGeometrica         <- ContagemTorres
+  CramerGranville        <- FugaGeometrica, LinhasDoCodigo
+  AbsorcaoCaixa          <- CortesNosPrimos, CramerGranville
+  RodaCrescente          <- CramerGranville
+  CaixaEstrutura         <- CramerGranville
+
+Medido em 06/12/2026: todos os 12 módulos com rc = 0, sem avisos, sem `sorry`.

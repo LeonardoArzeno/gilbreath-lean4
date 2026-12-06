@@ -1,0 +1,360 @@
+\documentclass[11pt]{amsart}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lean}[1]{\begingroup\renewcommand{\_}{\textunderscore\allowbreak}\texttt{#1}\endgroup}
+\emergencystretch=3em
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+
+\begin{document}
+
+\title[Oscillating prime-gap signal, unit-group action, and the complete box]{An oscillating prime-gap signal, unit-group action on neighbour pairs, and exact structural identities in the complete box \texorpdfstring{$B_N=(N,N^2]$}{B\_N=(N,N\textasciicircum 2]}: Lean~4 formalization, continuous scan to \texorpdfstring{$10^{12}$}{10\textasciicircum 12}, and windows up to \texorpdfstring{$10^{15}$}{10\textasciicircum 15}}
+
+\author{Leonardo Arzeno}
+\thanks{ORCID: \texttt{0009-0006-0536-4673}. Core Lean~4 modules in \texttt{Gilbreath/} (\lean{LinhasDoCodigo.lean}, \lean{CaixaEstrutura.lean}; zero \lean{sorry}, standard axioms only), companion algebraic modules in \texttt{Complementos/} (\lean{AcaoNosPares.lean}, \lean{DicionarioRaizMista.lean}), and reproducible C++/CSV workbench logs accompany this preprint.}
+
+\date{December 2026}
+
+\begin{abstract}
+For consecutive odd primes $a<b$ with half-gap $k=(b-a)/2$, the pointwise geometric-mean discriminant $\lceil\sqrt{ab}\rceil^2-ab$ equals $k^2$ whenever $k^2+1<a+b$, isolating twin primes intrinsically as the global minimum $k=1$ without introducing a fixed additive shift~$+2$. Setting $v(a,b)=k^2-1$ and flipping the sign $\sigma(n)\in\{\pm 1\}$ after each minimum yields an oscillating piecewise-constant signal $s(x)=\sigma(n)\,v(p_n,p_{n+1})$ for $p_n\le x<p_{n+1}$.
+
+We establish four clusters of results—most of the mathematical theorems formally verified in Lean~4 using only the standard axioms—together with multi-threaded numerical validations continuously up to $10^{12}$ and on high-altitude windows up to $10^{15}$:
+\begin{enumerate}
+\item \emph{Free unit-group action and exact wheel identities:} Over any commutative ring $A$ with $2$ invertible, the unit group $A^\times$ acts freely on neighbour pairs $(a,b)$ with $b-a\in A^\times$, yielding a canonical bijection $\mathrm{Par}(A)\simeq A^\times\times\mathrm{Minimo}(A)$. For primorial wheels $M=P(z)$, the ratio $P(z)t(P(z))/\varphi(P(z))^2$ equals $2\prod_{3\le p\le z}p(p-2)/(p-1)^2$ (whose limit is $2C_2$), the count of minima per turn $t(P(z))=\prod_{3\le p\le z}(p-2)$ is always odd, and the wheel signal is antiperiodic ($s_M(M+x)=-s_M(x)$), forcing exact cancellation on $[0,2M)$ at every wheel frequency $j/M$. We also prove (on paper) the exact obstruction preventing automatic transfer from $[0,2M)$ to the complete box $(z,z^2]$: antiperiodic functions on $\Z/2M\Z$ leave $[0,M)$ unconstrained (dimension~$M$), and on the first turn $[0,M)$ the product $s_M v_M$ is an \emph{even} palindrome whose left and right halves add ($S_1(M)=2S_{\mathrm{left}}\pm 12\ne 0$).
+\item \emph{Unconditional cubic H\"older asymmetry:} If only finitely many minima ($k_n=1$) exist after an index $n_0$, the cumulative DC sum of the real oscillating signal diverges unconditionally at least as $(P_M-P_{n_0})^3/(4(M-n_0)^2)-(P_M-P_{n_0})-C\sim\frac{1}{4}X(\log X)^2$. Contrapositively, DC cancellation below this cubic barrier for every $n_0$ implies infinitely many twin primes, without appealing to any non-zero wheel harmonic.
+\item \emph{Exact complete-box identities in $B_N=(N,N^2]$:} In the final sieving band $p\in(N^{2/3},N]$, every surviving multiple of $p$ has automatically prime cofactor $q=n/p$. Moreover, every $n\in B_N$ has at most one prime factor $>N$, giving an exact Liouville factorization $\lambda(n)=\lambda(a)\,\varepsilon_N(n)$ ($a<N$) that reduces the $(P,P)$ channel of the two-point Chowla sum on $B_N$ to an exact bilinear form $\sum_{1\le a,b<N}\lambda(a)\lambda(b)K_N(a,b)$ indexed by unique determinant-$2$ matrices $bq_2-aq_1=2$.
+\item \emph{Workbench verification (32 threads, zero identity failures):} (i) exact 128-bit continuous scan on $[3,10^{12}]$ showing $|D_{\mathrm{real}}(X)|/H(X)=9.49\times 10^{-5}$ (four orders of magnitude below the H\"older barrier); (ii) an altitude ladder of $W=2\cdot 10^9$ windows at $X_0\in\{10^{10},\dots,10^{15}\}$ ($48$ Welch $2^{20}$ streams) measuring the real-signal knee scaling $f_{1/2}\cdot\log X_0\approx\mathrm{const}$, verifying minimal twin removal ($\max|\Delta\pi|=1$ everywhere), and documenting how the push rule $p'_j=\max(p_j,p'_{j-1}+d_{\min})$ drives queue saturation to the H\"older equality floor $Q\to 1.00$ at $d_{\min}\approx\log X_0$ and modulates the wheel $1/3$ harmonic according to $d_{\min}\bmod 6$; and (iii) complete-box Buchstab depletion up to $N=10^5$ ($N^2=10^{10}$), bilinear Chowla cancellation up to $N=3\cdot 10^4$, and exact first-turn palindromic wheel sums up to $P(29)=6{,}469{,}693{,}230$.
+\end{enumerate}
+This paper does \emph{not} prove the Twin Prime, Hardy--Littlewood, or Chowla conjectures; its purpose is to record the formally verified algebraic and analytic reductions, document the exact transfer barrier, and provide high-altitude computational benchmarks.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Intrinsic minima and the oscillating signal}
+Let $3=P_0<P_1<P_2<\cdots$ be the odd primes and $k_n=(P_{n+1}-P_n)/2\ge 1$ the half-gaps. Rather than defining twin primes through an external additive shift $p+2$, consider the pointwise operation between consecutive survivors $a<b$: let $m=\lceil\sqrt{ab}\rceil$ and form the geometric-mean defect $m^2-ab$. Whenever $k^2+1<a+b$, we have $m=(a+b)/2$ and $m^2-ab=k^2$ (formalized with this explicit hypothesis in \lean{DicionarioRaizMista.valor\_centro}). Writing $b=a+2k$, the inequality $k^2+1<a+b$ is equivalent to $(k-1)^2<2a$, i.e.\ $b-a<2+2\sqrt{2a}$, an Andrica-type gap bound that remains open in general (neither Baker--Harman--Pintz $a^{0.525}$ nor the Riemann Hypothesis $O(\sqrt{a}\log a)$ implies it), though it holds with zero exceptions across the entire range computed in Section~\ref{sec:exp}. Subtracting the global minimum $1$ from $k_n^2$ gives the non-negative amplitude
+\[
+  v_n = k_n^2 - 1 = \left(\frac{P_{n+1}-P_n}{2}\right)^2 - 1 \ge 0,
+\]
+which vanishes if and only if $k_n=1$ (a twin prime pair). Flipping the sign after each minimum defines the telegraph-modulated oscillating signal
+\begin{equation}\label{eq:signal}
+  \sigma(n)=(-1)^{\#\{j<n:\,k_j=1\}},\qquad s(x)=\sigma(n)\,v_n\quad\text{for }P_n\le x<P_{n+1}.
+\end{equation}
+Integrating $s(x)$ over $[P_0,P_M)$ yields the cumulative DC sum
+\[
+  D_{\mathrm{real}}(M)=\sum_{n=0}^{M-1}\sigma(n)\,2k_n(k_n^2-1),
+\]
+while omitting the sign gives the unsigned cubic moment $A(M)=\sum_{n=0}^{M-1}2k_n(k_n^2-1)$.
+
+\subsection{The complete box \texorpdfstring{$B_N=(N,N^2]$}{B\_N=(N,N\textasciicircum 2]}}
+For any integer $N\ge 2$, the interval $B_N=(N,N^2]$ is the \emph{complete box} of level~$N$: every composite in $B_N$ has a prime factor $\le N$, so sieving by the primes up to $N$ leaves precisely the primes in $B_N$, with no composite ``impostors''. Equivalently, $B_N$ is the initial window of length $N^2-N$ of the periodic wheel of units modulo the primorial $P(N)=\prod_{p\le N}p$. Throughout the paper we compare exact global identities on the full wheel $[0,P(N))$ against their behaviour inside the exponentially thin slice $B_N\subset[0,P(N))$ of relative length $(N^2-N)/P(N)\sim N^2 e^{-\theta(N)}$, where $\theta(N)=\sum_{p\le N}\log p\sim N$.
+
+\subsection{What is not claimed}
+The Twin Prime Conjecture, the Hardy--Littlewood $k$-tuple conjecture, and Chowla's conjecture remain open. Section~\ref{sec:wheel} proves exact Fourier cancellation of the wheel signal on two full turns $[0,2P(z))$, and Section~\ref{sec:dc} proves that DC cancellation on the real primes implies infinitely many twin primes; as we prove explicitly in Proposition~\ref{prop:obstruction}, the former does \emph{not} imply the latter because antiperiodicity leaves the first turn $[0,P(z))$ unconstrained in $\Z/2P(z)\Z$. The companion paper~\cite{ArzenoGilbreath} treats Gilbreath's conjecture and growing primorial wheels in the same Lean~4 repository.
+
+\section{Free unit-group action and wheel identities}\label{sec:wheel}
+
+\subsection{Free action of \texorpdfstring{$A^\times$}{A\textasciicircum*} on neighbour pairs}
+Let $A$ be a commutative ring in which $2$ is invertible (for example $\Z/M\Z$ for odd $M$, or $\Z[1/2]$). In \lean{AcaoNosPares} we define $\mathrm{Par}(A)$ as the set of pairs $(a,b)\in A^\times\times A^\times$ such that $b-a\in A^\times$, equipped with the diagonal action $u\cdot(a,b)=(ua,ub)$ of $A^\times$, the half-gap $k(a,b)=(b-a)\cdot 2^{-1}\in A^\times$, the \emph{aperture} $\mathrm{abertura}(a,b)=b/a\in A^\times$, and the subset of minima $\mathrm{Minimo}(A)=\{p\in\mathrm{Par}(A):k(p)=1\}$.
+
+\begin{theorem}[Orbit decomposition; \lean{AcaoNosPares.decomposicao}, \lean{AcaoNosPares.contagem}]\label{thm:action}
+For every commutative ring $A$ with $2\in A^\times$:
+\begin{enumerate}
+\item The action of $A^\times$ on $\mathrm{Par}(A)$ is free (\lean{acao\_livre}), satisfies $k(u\cdot p)=u\,k(p)$ (\lean{k\_smul}) and $((a+b)/2)^2-ab=k(p)^2$ (\lean{operacao}), and orbits are classified completely by the aperture $b/a$ (\lean{abertura\_completa}).
+\item Every orbit contains a unique minimum $u\cdot p\in\mathrm{Minimo}(A)$, given by $u=k(p)^{-1}$ (\lean{um\_inicio\_por\_orbita}).
+\item Consequently, there is a canonical bijection $\mathrm{Par}(A)\simeq A^\times\times\mathrm{Minimo}(A)$, and when $A$ is finite, $|\mathrm{Par}(A)|=|A^\times|\cdot|\mathrm{Minimo}(A)|$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Exact Hardy--Littlewood constant on the primorial wheel}
+For $M\ge 1$, let $\varphi(M)=|(\Z/M\Z)^\times|$ and let $t(M)=\#\{0\le m<M:\gcd(m,M)=\gcd(m+2,M)=1\}$ be the number of twin-unit pairs per turn (equivalently $|\mathrm{Minimo}(\Z/(M/2)\Z)|$ when $2\parallel M$). In \lean{CaixaEstrutura} we formalize the exact ratio between pair density $d_t(z)=t(P(z))/P(z)$ and squared unit density $d_\varphi(z)^2=(\varphi(P(z))/P(z))^2$:
+
+\begin{theorem}[Exact wheel ratio; \lean{razao\_densidades\_roda}]\label{thm:wheelratio}
+For every integer $z\ge 3$,
+\[
+  \frac{P(z)\,t(P(z))}{\varphi(P(z))^2}
+  \;=\; 2\prod_{\substack{3\le p\le z\\ p\text{ prime}}}\frac{p(p-2)}{(p-1)^2}.
+\]
+\end{theorem}
+
+As $z\to\infty$, the classical Euler product on the right-hand side converges to $2C_2\approx 1.3203236$, where $C_2$ is the twin-prime constant (this analytic limit is classical and is not separately formalized in Lean). Writing $\rho_1(N):=\pi(B_N)/(d_\varphi(N)|B_N|)$ and $\rho_2(N):=\pi_2(B_N)/(d_t(N)|B_N|)$ for the Buchstab survival ratios inside $B_N=(N,N^2]$, the Prime Number Theorem and Mertens' theorem give $\rho_1(N)\to e^\gamma/2\approx 0.890536$, so the Hardy--Littlewood twin-prime asymptotic inside $B_N$ is equivalent to $\rho_2(N)\sim\rho_1(N)^2\to(e^\gamma/2)^2\approx 0.793055$.
+
+\subsection{Odd count, antiperiodicity, and the transfer obstruction}
+Let $Z_M(x)=\#\{0\le m<x:\gcd(m,M)=\gcd(m+2,M)=1\}$ and $s_M(x)=(-1)^{Z_M(x)}$.
+
+\begin{theorem}[Exact wheel cancellation; \lean{LinhasDoCodigo.contagem\_no\_primorial}, \lean{sinal\_inverte}, \lean{cancelamento\_no\_codigo}]\label{thm:wheelcancel}
+For every primorial $M=P(z)$ ($z\ge 2$):
+\begin{enumerate}
+\item $Z_M(M)=t(M)=\prod_{3\le p\le z}(p-2)$ is always odd.
+\item Consequently, $s_M(M+x)=-s_M(x)$ for all $x\in\N$.
+\item For every $M$-periodic amplitude $v:\N\to\C$ and every wheel frequency $j/M$ ($j\in\N$),
+\[
+  \sum_{x=0}^{2M-1}s_M(x)\,v(x)\,e^{2\pi i jx/M}=0.
+\]
+In particular, the DC sum ($j=0$) over two full turns vanishes identically.
+\end{enumerate}
+\end{theorem}
+
+\begin{proposition}[Transfer obstruction and first-turn even palindrome; paper proof]\label{prop:obstruction}
+Let $M=P(z)$ ($z\ge 5$).
+\begin{enumerate}
+\item The subspace $\{f:\Z/2M\Z\to\R \mid f(M+x)=-f(x)\}$ has dimension~$M$, and every function in it satisfies $\widehat{f}(j/M)=0$ for all $j=0,\dots,M-1$. Thus the $M$ vanishing equations of Theorem~\ref{thm:wheelcancel}(3) impose no linear constraint whatsoever on the restriction $f|_{[0,M)}$ (nor on $f|_{B_z}$): all information about partial sums on $[0,X)$ lives in the $M$ half-lines $\theta_r=(2r+1)/(2M)$ (specifically $|\theta_r|\lesssim 1/X$).
+\item On the first turn $[0,M)$, the weighted product $s_M(x)\,v_M(x)$ is an \emph{even} palindrome on $(0,M-1)$: the left and right half-turn sums are strictly equal ($S_{\mathrm{left}}=S_{\mathrm{right}}$), and
+\[
+  S_1(M):=\sum_{x=0}^{M-1}s_M(x)\,v_M(x)=2\,S_{\mathrm{left}}+S_{\mathrm{mid}},
+\]
+where $S_{\mathrm{mid}}=\pm 12$ is the contribution of the unique central gap $(M/2-2,M/2+2)$ of width~$4$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Restriction $f\mapsto f|_{[0,M)}$ is a linear isomorphism from $\{f:\Z/2M\Z\to\R:f(M+x)=-f(x)\}$ onto $\R^M$; for any such $f$ and any $j$, $\sum_{x=0}^{2M-1}f(x)e^{2\pi i jx/M}=\sum_{x=0}^{M-1}(f(x)+f(M+x))e^{2\pi i jx/M}=0$ identically.
+
+(2) Since $2\parallel M$ and $3\mid M$, $M/2$ is odd and divisible by $3$, so $M/2\pm 1$ are even and $\gcd(M/2\pm 2,M)=1$ (for any odd prime $p\mid M$, $p\mid M/2$, hence $p\nmid M/2\pm 2$). Thus $(M/2-2,M/2+2)$ is the unique consecutive unit pair straddling $M/2$, with gap $g=4$, $k=2$, and unsigned weight $g(k^2-1)=12$. Under the involution $u\mapsto M-u$ on $(\Z/M\Z)^\times$ (\lean{simetria\_unidades\_roda}), consecutive unit pairs $(u_j,u_{j+1})$ inside $[1,M-1]$ map to $(M-u_{j+1},M-u_j)$ with identical gap and amplitude $v_M$, and minima $m\in(0,M-2)$ map bijectively to $M-2-m$ without fixed points (a fixed point $m=M/2-1$ would be even). Hence the $t(M)-1$ interior minima (omitting the seam $(M-1,M+1)$, where $v_M=0$) split equally: $(t(M)-1)/2$ lie in $[1,M/2-2]$ and $(t(M)-1)/2$ lie in $[M/2+2,M-1]$. For every non-minimum gap $j$ strictly inside $[1,M/2-2]$, the number of minima preceding $j$ and the number preceding its mirror pair sum to $t(M)-1$, which is even; hence both gaps carry the same sign $\sigma$ and the same contribution $\sigma\cdot g(k^2-1)$. Summing gives $S_{\mathrm{left}}=S_{\mathrm{right}}$ and $S_1(M)=2S_{\mathrm{left}}+S_{\mathrm{mid}}$.
+\end{proof}
+
+Thus two-turn cancellation $S_1(M)+(-S_1(M))=0$ does not arise from internal cancellation inside $[0,M)$, and palindromic symmetry doubles rather than cancels the half-turn sum. Similarly, in Theorem~\ref{thm:action}, multiplying a pair in $B_z$ by $k(p)^{-1}\in(\Z/M\Z)^\times$ does not preserve linear order in $\Z$, sending the unique orbit minimum to an uncontrolled location in $[0,M)$.
+
+\section{Unconditional DC asymmetry via cubic H\"older}\label{sec:dc}
+
+In \lean{CaixaEstrutura} we prove an elementary unconditional lower bound on the DC mode of any sequence with even steps and finitely many minima, eliminating the need to control any non-zero harmonic $j/M$ in order to deduce infinitely many minima from signal cancellation.
+
+\begin{lemma}[Discrete cubic H\"older; \lean{holder\_cubo\_finset}, \lean{dc\_valor\_cota\_inferior}]\label{lem:holder}
+For every finite nonempty set $S$ and every $g:S\to\R_{\ge 0}$,
+\[
+  \left(\sum_{i\in S}g_i\right)^3 \;\le\; |S|^2\sum_{i\in S}g_i^3,
+\]
+and therefore
+\[
+  \sum_{i\in S}g_i\!\left(\left(\frac{g_i}{2}\right)^2-1\right) \;\ge\; \frac{\bigl(\sum_{i\in S}g_i\bigr)^3}{4\,|S|^2}-\sum_{i\in S}g_i.
+\]
+\end{lemma}
+
+The formal proof derives the cubic inequality from two applications of Cauchy--Schwarz (\lean{Finset.sum\_mul\_sq\_le\_sq\_mul\_sq}): $(\sum g)^2\le |S|\sum g^2$ and $(\sum g^2)^2\le(\sum g)(\sum g^3)$. By the classical equality case of Cauchy--Schwarz (not stated separately in Lean), equality holds if and only if $g_i$ is constant on $S$.
+
+\begin{theorem}[Unconditional DC asymmetry; \lean{assimetria\_dc\_sem\_minimos}, \lean{cancelamento\_dc\_implica\_infinitos\_minimos}]\label{thm:dc}
+Let $(P_n)_{n\ge 0}$ and $(k_n)_{n\ge 0}$ be sequences of natural numbers with $k_n\ge 1$ and $P_{n+1}=P_n+2k_n$ for all $n$. Let $\sigma(n)=(-1)^{\#\{j<n:\,k_j=1\}}$.
+\begin{enumerate}
+\item If $k_j\ne 1$ for all $j\ge n_0$, then for every $M>n_0$,
+\[
+  \left|\sum_{n=0}^{M-1}\sigma(n)\,2k_n(k_n^2-1)\right|
+  \;\ge\;
+  \frac{(P_M-P_{n_0})^3}{4(M-n_0)^2}-(P_M-P_{n_0})-\sum_{n=0}^{n_0-1}2k_n(k_n^2-1).
+\]
+\item Contrapositively, if for every $n_0$ there exists $M>n_0$ where the left-hand side is strictly smaller than the right-hand side, then $k_n=1$ holds for infinitely many $n$.
+\end{enumerate}
+\end{theorem}
+
+For the odd primes, the Prime Number Theorem gives $P_M/M\sim\log P_M$, so the H\"older barrier grows as $H(X):=\frac{(X-3)^3}{4(\pi(X)-2)^2}-(X-3)\sim\frac{1}{4}X(\log X)^2$. Whenever $\sigma$ is constant (no minima), Lemma~\ref{lem:holder} guarantees the floor $Q:=|D|/H\ge 1$, with equality when all gaps are equal; for an unpushed exponential-gap model, $\mathbb{E}[g^3]/(\mathbb{E}[g])^3=6$ gives the upper reference $Q\approx 6$. Thus pushing gaps toward a uniform queue $g_n\equiv\bar{g}\approx\log X$ moves $Q$ from the exponential-gap regime toward the H\"older equality floor $Q=1$, as verified in Section~\ref{sec:exp}.
+
+\section{Exact structural identities in the complete box \texorpdfstring{$B_N=(N,N^2]$}{B\_N=(N,N\textasciicircum 2]}}\label{sec:box}
+
+We record two exact arithmetic decompositions of the complete box $B_N=(N,N^2]$, both formalized in \lean{CaixaEstrutura}.
+
+\subsection{Final sieving band \texorpdfstring{$p\in(N^{2/3},N]$}{p in (N\textasciicircum(2/3),N]}}
+\begin{theorem}[Automatically prime cofactor; \lean{ultima\_faixa\_cofator\_primo}]\label{thm:lastband}
+Let $N\ge 2$, $n\in(N,N^2]$, and let $p\le N$ be a prime with $p\mid n$ and $p^3>N^2$ (i.e.\ $p\in(N^{2/3},N]$). If $n$ has no prime factor strictly smaller than $p$, then the cofactor $q=n/p$ is prime (and satisfies $p\le q<p^2$).
+\end{theorem}
+
+\begin{proof}
+Since $p\mid n$ and $n\le N^2<p^3$, we have $q=n/p<p^2$; since $n>N\ge p$, we have $q\ge 2$ (passed directly as \lean{hq1} ($1<q$) together with $p\cdot q\le N^2$ in \lean{ultima\_faixa\_cofator\_primo}). Any prime divisor $r\mid q$ also divides $n$, hence $r\ge p$. If $q$ were composite, its smallest prime factor $r$ would satisfy $r^2\le q<p^2$, contradicting $r\ge p$.
+\end{proof}
+
+As confirmed numerically in Section~\ref{sec:exp}, virtually all Buchstab depletion of $\rho_1(N)$ and $\rho_2(N)$ inside $B_N$ takes place in this final band $p\in(N^{2/3},N]$, where every removed survivor is a semiprime $pq$ with $p>N^{2/3}$ and $q\in[p,N^2/p]$.
+
+\subsection{Liouville factorization and bilinear Chowla form on the previous box \texorpdfstring{$[1,N)$}{[1,N)}}
+For $n\ge 1$ let $\lambda(n)=(-1)^{\Omega(n)}$ be the Liouville function (\lean{liouville}), where $\Omega(n)$ counts prime factors with multiplicity. Decompose $n=\mathrm{parteLisa}_N(n)\cdot\mathrm{cofatorGrande}_N(n)$, where $\mathrm{parteLisa}_N(n)$ is the $N$-smooth part of $n$ (product of prime powers $p^e\parallel n$ with $p\le N$) and $\mathrm{cofatorGrande}_N(n)$ is the product of prime powers with $p>N$.
+
+\begin{theorem}[Complete-box Liouville and bilinear Chowla identity; \lean{caixa\_no\_maximo\_um\_primo\_grande}, \lean{liouville\_caixa\_completa}, \lean{unicidade\_matriz\_det2\_caixa}, \lean{chowla\_canal\_PP\_bilinear}]\label{thm:chowla}
+Let $N\ge 1$ and $n\in B_N=(N,N^2]$.
+\begin{enumerate}
+\item $n$ has at most one prime factor (counted with multiplicity) strictly larger than $N$. Hence $\mathrm{cofatorGrande}_N(n)$ is either $1$ ($N$-smooth, channel $L$) or a single prime $q>N$ (channel $P$), and
+\[
+  \lambda(n)=\lambda\bigl(\mathrm{parteLisa}_N(n)\bigr)\cdot\varepsilon_N(n),\qquad
+  \varepsilon_N(n)=\begin{cases}+1,&\mathrm{cofatorGrande}_N(n)=1,\\-1,&\mathrm{cofatorGrande}_N(n)>1.\end{cases}
+\]
+\item Whenever $n\in B_N$ lies in channel $P$, its $N$-smooth part $a=\mathrm{parteLisa}_N(n)$ lies strictly inside the previous box $[1,N)$ (\lean{cofator\_pequeno\_na\_caixa\_anterior}).
+\item For every pair $(n,n+2)$ in channel $(P,P)$ of $B_N$, the representation $n=aq_1$, $n+2=bq_2$ with $1\le a,b<N$ and primes $q_1,q_2>N$ gives a unique determinant-$2$ matrix $\bigl(\begin{smallmatrix}b&a\\q_1&q_2\end{smallmatrix}\bigr)$ ($bq_2-aq_1=2$). Grouping by $(a,b)\in[1,N)^2$ yields the exact bilinear identity
+\[
+  \sum_{\substack{n\in B_N\\ (n,n+2)\in(P,P)}}\lambda(n)\lambda(n+2)
+  \;=\;
+  \sum_{a=1}^{N-1}\sum_{b=1}^{N-1}\lambda(a)\lambda(b)\,K_N(a,b),
+\]
+where $K_N(a,b)=\#\{n\in B_N:(n,n+2)\in(P,P),\;\mathrm{parteLisa}_N(n)=a,\;\mathrm{parteLisa}_N(n+2)=b\}$.
+\end{enumerate}
+\end{theorem}
+
+\section{Computational verification: continuous to \texorpdfstring{$10^{12}$}{10\textasciicircum 12} and windows up to \texorpdfstring{$10^{15}$}{10\textasciicircum 15}}\label{sec:exp}
+
+All computations were executed on a dedicated 32-thread dual Intel Xeon E5-2640~v2 workbench ($55.9\text{ GB}$ RAM) using three self-contained C++/OpenMP programs (\lean{bloco1\_altitudes.cpp}, \lean{bloco2\_continuo\_dc.cpp}, \lean{bloco3\_caixa\_roda.cpp}, compiled with MSVC \texttt{/O2 /openmp /MT}, zero AVX2). Total wall-clock time across all four jobs (\texttt{022}, \texttt{024}, \texttt{025}, \texttt{026}) was $34\text{ min}$, with exit code~$0$ throughout.
+
+\subsection{Validation gates}
+Before executing the main runs, job \texttt{022} verified three mandatory gates on the workbench itself ($21\text{ s}$):
+\begin{itemize}
+\item \emph{Gate A (Bloco 1 at $10^8$):} exact reproduction of the $10^8$ displacement benchmarks ($s=0$: $201{,}211$ twins in the second half, $0$ spectral lines $>12\text{ dB}$; $s=1$: $225{,}579$ moved, max shift~$4$, $\max|\Delta\pi|=1$, $28$ spectral lines, largest $13{,}333\text{ Hz}$ at $+17.9\text{ dB}$; $s=8$: $2{,}736{,}645$ moved, max shift $113{,}412$, $\max|\Delta\pi|=6{,}301$, $Q=1.055$, $0$ lines).
+\item \emph{Gate B (Bloco 2 at $10^8$, 1 thread vs.\ 32 threads):} bit-for-bit identical 128-bit sums (\lean{pi=5761455}, \lean{pi2=440312}, \lean{sum\_abs=32428299372}, \lean{sum\_dc=102166620}).
+\item \emph{Gate C (Bloco 3):} exact match at $N=1000$ ($\rho_1=0.96842$, $\rho_2=0.94060$) and $P(7)\dots P(19)$ ($S_{\mathrm{left}}=S_{\mathrm{right}}=+160{,}428$ at $P(19)$).
+\end{itemize}
+Across every prime pair processed in all three blocks (over $3.78\times 10^{10}$ consecutive pairs), the nonlinear identity $k^2+1<a+b$ (hence $\lceil\sqrt{ab}\rceil^2-ab=k^2$) had \textbf{zero failures}.
+
+\subsection{Continuous 128-bit cumulative DC cancellation on \texorpdfstring{$[3,10^{12}]$}{[3,10\textasciicircum 12]}}
+Job \texttt{024} ($200.3\text{ s}$, 32 threads) partitioned $[3,10^{12}]$ into disjoint $10^8$ blocks, stitching local 128-bit sums via exact twin-count parity. Table~\ref{tab:cont} and Figure~\ref{fig:cont} report the exact decade milestones; every $\pi(X)$ and $\pi_2(X)$ matches the published literature to the last digit.
+
+\begin{table}[ht]
+\centering
+\caption{Exact 128-bit cumulative DC sum $D_{\mathrm{real}}(X)$ vs.\ unsigned cubic sum $A(X)$ and H\"older barrier $H(X)$ on $[3,X]$ (job \texttt{024}, $200.3\text{ s}$).}\label{tab:cont}
+\begin{tabular}{rrrrrr}
+\toprule
+$X$ & $\pi(X)$ & $\pi_2(X)$ & $A(X)/H(X)$ & $|D_{\mathrm{real}}(X)|/H(X)$ & $D_{\mathrm{real}}(X)$\\
+\midrule
+$10^8$ & $5{,}761{,}455$ & $440{,}312$ & $4.3637$ & $1.375\times 10^{-2}$ & $+1.022\times 10^8$\\
+$10^9$ & $50{,}847{,}534$ & $3{,}424{,}506$ & $4.5085$ & $1.045\times 10^{-3}$ & $+1.000\times 10^8$\\
+$10^{10}$ & $455{,}052{,}511$ & $27{,}412{,}679$ & $4.6244$ & $4.427\times 10^{-4}$ & $+5.300\times 10^8$\\
+$10^{11}$ & $4{,}118{,}054{,}813$ & $224{,}376{,}048$ & $4.7225$ & $7.041\times 10^{-5}$ & $-1.031\times 10^9$\\
+$10^{12}$ & $37{,}607{,}912{,}018$ & $1{,}870{,}585{,}220$ & $4.8068$ & $9.486\times 10^{-5}$ & $+1.667\times 10^{10}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig1_continuo_dc_1e12.pdf}
+\caption{Continuous 128-bit scan $[3,10^{12}]$: (a) cumulative DC ratio $|D_{\mathrm{real}}(X)|/H(X)$ staying four orders of magnitude below the H\"older barrier $1$ and tracking a random-walk $X^{-1/2}\log X$ envelope; (b) monotone growth of the unsigned ratio $A(X)/H(X)$ toward the exponential-gap limit~$6$.}\label{fig:cont}
+\end{figure}
+
+\subsection{Altitude ladder \texorpdfstring{$10^{10}\dots 10^{15}$}{10\textasciicircum 10..10\textasciicircum 15}: Welch spectra, H\"older collapse, and mod-6 modulation}
+Job \texttt{025} ($1{,}787.6\text{ s}$, 32 threads) evaluated six windows $[X_0,X_0+2\cdot 10^9]$ at $X_0\in\{10^{10},10^{11},10^{12},10^{13},10^{14},10^{15}\}$, cutting at $X_0+10^9$ and pushing primes in the second half to enforce minimum spacing $d_{\min}=2(s+1)$ ($8$ streams per altitude: $s\in\{0,1,2,3\}$ plus four streams bracketing $2(s+1)\approx\log X_0$; $1{,}906$ Welch blocks of $2^{20}$ with Hann $50\%$ overlap per stream; audio mapping $40{,}000\text{ pos/s}$). Results are summarized in Table~\ref{tab:alt} and Figure~\ref{fig:alt}.
+
+\begin{table}[ht]
+\centering
+\caption{Altitude ladder $10^{10}\dots 10^{15}$ ($W=2\cdot 10^9$, $48$ Welch $2^{20}$ streams, job \texttt{025}, $29.8\text{ min}$).}\label{tab:alt}
+\small
+\begin{tabular}{rrrrrrrrrr}
+\toprule
+$X_0$ & $\log X_0$ & \multicolumn{2}{c}{Real ($s=0$)} & \multicolumn{3}{c}{$s=1$ ($d_{\min}=4$)} & $s=3$ ($d_{\min}=8$) & \multicolumn{2}{c}{Collapse}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(lr){8-8}\cmidrule(lr){9-10}
+ & & $Q$ & $f_{1/2}$ (Hz) & $\max\Delta\pi$ & $Q$ & $1/3$ (dB) & $1/3$ (dB) & $s$ ($d_{\min}$) & $Q$\\
+\midrule
+$10^{10}$ & $23.03$ & $0.007$ & $65.3$ & $1$ & $4.614$ & $+14.82$ & $+20.02$ & $11$ ($24$) & $1.074$\\
+$10^{11}$ & $25.33$ & $0.001$ & $58.0$ & $1$ & $4.710$ & $+13.70$ & $+19.05$ & $12$ ($26$) & $1.053$\\
+$10^{12}$ & $27.63$ & $0.003$ & $51.8$ & $1$ & $4.799$ & $+12.60$ & $+18.08$ & $13$ ($28$) & $1.027$\\
+$10^{13}$ & $29.93$ & $0.002$ & $46.9$ & $1$ & $4.872$ & $+11.68$ & $+17.30$ & $14$ ($30$) & $1.005$\\
+$10^{14}$ & $32.24$ & $0.012$ & $42.6$ & $1$ & $4.942$ & $+10.74$ & $+16.44$ & $16$ ($34$) & $1.113$\\
+$10^{15}$ & $34.54$ & $0.001$ & $39.1$ & $1$ & $4.995$ & $+9.91$ & $+15.63$ & $17$ ($36$) & $1.087$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig2_altitudes_1e15.pdf}
+\caption{Altitude ladder $10^{10}\dots 10^{15}$: (a) universal collapse of $Q(X_0,s)$ vs.\ $d_{\min}/\log X_0$ onto the H\"older floor $Q=1$ at $d_{\min}\approx\log X_0$; (b) real-signal half-power frequency scaling $f_{1/2}\propto(\log X_0)^{-1}$ (rather than $(\log X_0)^{-2}$); (c) sharp $\bmod\,6$ modulation of the $f=1/3$ harmonic across $s=0,1,2,3$.}\label{fig:alt}
+\end{figure}
+
+Three observations emerge across the seven-decade span, distinguishing what is intrinsic to the real primes ($s=0$) from what is driven by the push rule $p'_j=\max(p_j,p'_{j-1}+d_{\min})$ ($s\ge 1$):
+\begin{enumerate}
+\item \emph{Intrinsic real-signal knee scaling $f_{1/2}\propto(\log X_0)^{-1}$ ($s=0$):} Whereas a constant-amplitude telegraph process with twin density $\lambda\sim 2C_2/(\log X_0)^2$ would scale as $(\log X_0)^{-2}$, the measured half-power frequency of the unperturbed real signal ($s=0$) satisfies $f_{1/2}\cdot\log X_0\in[0.0338,0.0375]\text{ cyc/pos}$ across five decades, reflecting the fact that the piecewise-constant plateaus of $v_n$ have mean width $\bar{g}\sim\log X_0$.
+\item \emph{PNT/RH-invisible twin removal ($s=1$) and queue-saturation H\"older floor ($s\approx s_c$):} For $s=1$ ($d_{\min}=4$), $\max|\pi_{\mathrm{real}}-\pi_{s=1}|=1$ and maximum shift~$4$ at every altitude up to $10^{15}$ (compared with $\sqrt{X_0}\log X_0\approx 1.09\times 10^9$ at $10^{15}$), yet the DC ratio jumps immediately from $Q\le 0.012$ to $Q\in[4.61,5.00]$. As $d_{\min}=2(s+1)$ reaches the local mean prime gap $\bar{g}\approx\log X_0$, the push rule $p'_j=\max(p_j,p'_{j-1}+d_{\min})$ enters queue saturation (e.g.\ at $10^{13}, s=14$, $33{,}410{,}265$ of $33{,}410{,}375$ primes are pushed into a nearly uniform progression of step $d_{\min}$ with max displacement $2.32\times 10^6$), empirically attaining the H\"older equality floor $Q\to 1.00$ ($1.005$ at $10^{13}$) of Lemma~\ref{lem:holder}.
+\item \emph{Mod-$6$ interaction of the push rule with the wheel $1/3$ harmonic ($s\ge 1$):} In an earlier $10^7$ pilot of the unperturbed unsigned amplitude $|s|$ (\lean{distorcao\_piloto.py}), the $1/3$ line sits at only $+3.2$--$+3.4\text{ dB}$ (below $1/42$ at $+7.2\text{ dB}$ and $1/66$ at $+6.6\text{ dB}$), while sign flips erase it in $s=0$. Under the push rule $p'_j=\max(p_j,p'_{j-1}+d_{\min})$, the height of the $1/3$ line is governed strongly by $d_{\min}\bmod 6$: at $s=1$ ($d_{\min}=4\equiv 4\pmod 6$), each pushed upper twin $p+2\equiv 1\pmod 6$ lands on $p+4\equiv 3\pmod 6$ (a multiple of~$3$), amplifying the $1/3$ peak to $+14.82\text{ dB}$ at $10^{10}$ and decaying smoothly by $\approx 1.0\text{ dB}$ per decade to $+9.91\text{ dB}$ at $10^{15}$; at $s=3$ ($d_{\min}=8\equiv 2\pmod 6$) it sits $+5$ to $+6\text{ dB}$ higher ($+20.02\to +15.63\text{ dB}$); whereas whenever $6\mid d_{\min}$ ($s=2$ with $6$, $s=11$ with $24$, $s=14$ with $30$), the push rule preserves residues modulo~$3$ and the $1/3$ line drops back to $+7.61\to +3.15\text{ dB}$ ($s=2$) and $+0.43\text{ dB}$ ($10^{14}, s=14$).
+\end{enumerate}
+
+\subsection{Complete-box Buchstab depletion, bilinear Chowla, and first-turn wheel sums up to \texorpdfstring{$P(29)$}{P(29)}}
+Job \texttt{026} ($19.9\text{ s}$, 32 threads) validated all three structural regimes of Sections~\ref{sec:wheel} and~\ref{sec:box} (Table~\ref{tab:box} and Figure~\ref{fig:box}):
+\begin{itemize}
+\item \emph{Buchstab depletion up to $N=10^5$ ($N^2=10^{10}$):} $\rho_1(10^5)=0.93337$, $\rho_2(10^5)=0.87348$, $\rho_2/\rho_1^2=1.00263$, and the final band $p\in(N^{2/3},N]$ of Theorem~\ref{thm:lastband} accounts for $110.8\%$ (singles) and $111.5\%$ (twins) of the net depletion (offsetting a mild surplus $\rho>1$ prior to $N^{2/3}$).
+\item \emph{Bilinear Chowla in $B_N$ up to $N=3\cdot 10^4$ ($N^2=9\cdot 10^8$):} normalizing each channel sum by the box pair count $N^2-N-2$ (i.e.\ $\frac{1}{N^2-N-2}\sum_{n=N+1}^{N^2-2}\mathbf{1}_{(n,n+2)\in C}\,\lambda(n)\lambda(n+2)$), all four channels shrink to $\le 4\times 10^{-5}$ at $N=3\cdot 10^4$ ($\mathrm{LL}=-2\times 10^{-5}$, $\mathrm{LP}=+3\times 10^{-5}$, $\mathrm{PL}=-1\times 10^{-5}$, $\mathrm{PP}=+4\times 10^{-5}$), with strong P\'olya-like cancellation between the first two logarithmic quartiles of $\max(a,b)\in[1,N)$ ($-2.0\times 10^{-4}$ vs.\ $+2.1\times 10^{-4}$).
+\item \emph{First-turn wheel palindrome up to $P(29)=6{,}469{,}693{,}230$ ($\varphi=1{,}021{,}870{,}080$, $1.0\text{ s}$):} Proposition~\ref{prop:obstruction}(2) holds identically at every level $z\in\{7,11,13,17,19,23,29\}$ (\texttt{pal=1}, $S_{\mathrm{left}}=S_{\mathrm{right}}$, $S_{\mathrm{mid}}=\pm 12$), while $|S_1(P(z))|/S_{\mathrm{abs}}(P(z))$ decays from $0.649$ at $z=7$ to $2.40\times 10^{-4}$ at $z=29$.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{First-turn wheel sums $S_1(P(z))=2S_{\mathrm{left}}+S_{\mathrm{mid}}$ up to $z=29$ (job \texttt{026}, $1.2\text{ s}$ total).}\label{tab:box}
+\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$z$ & $P(z)$ & $t(P(z))$ & $S_{\mathrm{left}}=S_{\mathrm{right}}$ & $S_{\mathrm{mid}}$ & $|S_1|/S_{\mathrm{abs}}$ & $\frac{|S_1|}{S_{\mathrm{abs}}}\sqrt{t(P(z))}$\\
+\midrule
+$7$ & $210$ & $15$ & $+516$ & $-12$ & $6.489\times 10^{-1}$ & $2.513$\\
+$11$ & $2{,}310$ & $135$ & $+516$ & $-12$ & $4.304\times 10^{-2}$ & $0.500$\\
+$13$ & $30{,}030$ & $1{,}485$ & $-11{,}280$ & $+12$ & $5.663\times 10^{-2}$ & $2.182$\\
+$17$ & $510{,}510$ & $22{,}275$ & $-30{,}972$ & $-12$ & $7.563\times 10^{-3}$ & $1.129$\\
+$19$ & $9{,}699{,}690$ & $378{,}675$ & $+160{,}428$ & $-12$ & $1.747\times 10^{-3}$ & $1.075$\\
+$23$ & $223{,}092{,}870$ & $7{,}952{,}175$ & $+2{,}482{,}596$ & $-12$ & $1.029\times 10^{-3}$ & $2.901$\\
+$29$ & $6{,}469{,}693{,}230$ & $214{,}708{,}725$ & $+18{,}642{,}960$ & $+12$ & $2.400\times 10^{-4}$ & $3.517$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig3_caixa_roda.pdf}
+\caption{Complete-box and wheel benchmarks (job \texttt{026}): (a) Buchstab depletion $\rho_1,\rho_2$ and $\rho_2/\rho_1^2\approx 1.003$ up to $N=10^5$ ($N^2=10^{10}$); (b) quartile cancellation of the bilinear Chowla form in channel $(P,P)$ up to $N=3\cdot 10^4$; (c) decay of $|S_1(P(z))|/S_{\mathrm{abs}}(P(z))$ against $t(P(z))^{-1/2}$ up to $P(29)=6.47\times 10^9$.}\label{fig:box}
+\end{figure}
+
+\section{Formalization and reproducibility}\label{sec:formal}
+
+The theorems in Sections~\ref{sec:wheel}--\ref{sec:box} carrying a Lean identifier (Theorems~\ref{thm:action}, \ref{thm:wheelratio}, \ref{thm:wheelcancel}, \ref{thm:dc}, \ref{thm:lastband}, \ref{thm:chowla}, and Lemma~\ref{lem:holder}) are verified in Lean~4.32.0 with Mathlib~v4.32.0 using only the standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, with zero \lean{sorry} and zero compiler warnings. Proposition~\ref{prop:obstruction}, the classical Euler-product limit $2C_2$, and the Cauchy--Schwarz equality characterization are proved on paper in the text (with the wheel involution \lean{simetria\_unidades\_roda} checked in Lean).
+
+\begin{center}
+\footnotesize
+\begin{tabular}{llrp{6.2cm}}
+\toprule
+Module & Location & Lines & Main formalized results\\
+\midrule
+\lean{LinhasDoCodigo} & \texttt{Gilbreath/} & 297 & odd count $t(P(z))$, $s_M(M+x)=-s_M(x)$, wheel cancellation\\
+\lean{CaixaEstrutura} & \texttt{Gilbreath/} & 575 & cubic H\"older DC, $2C_2$ wheel ratio, $p\in(N^{2/3},N]$, Chowla $(P,P)$\\
+\lean{AcaoNosPares} & \texttt{Complementos/} & 149 & free action of $A^\times$, aperture, $\mathrm{Par}(A)\simeq A^\times\times\mathrm{Minimo}(A)$\\
+\lean{DicionarioRaizMista} & \texttt{Complementos/} & 298 & \lean{valor\_centro}: $k^2+1<a+b\Rightarrow\lceil\sqrt{ab}\rceil^2-ab=k^2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\lean{LinhasDoCodigo} and \lean{CaixaEstrutura} are audited directly by \lean{Verificacao.lean} inside \texttt{Gilbreath/} ($80$ audited theorems across all $12$ modules). \lean{AcaoNosPares} and \lean{DicionarioRaizMista} live in \texttt{Complementos/} and compile standalone (\texttt{lake env lean Complementos/<file>.lean}) with rc~$0$ under the same Mathlib~v4.32.0.
+
+The C++ sources and compilation script (\nolinkurl{bancada/artigo2_runs/}), the workbench job files (\nolinkurl{bancada/jobs/}: \texttt{022} and \texttt{024}--\texttt{026}), the raw CSV outputs and job logs (\nolinkurl{bancada/retorno/artigo2_runs/}: \lean{continuo\_dc.csv}, \lean{resumo\_altitudes.csv}, \lean{buchstab.csv}, \lean{chowla.csv}, \lean{roda\_volta.csv}), and the figure generator (\nolinkurl{paper/gera_figuras_paper2.py}) are archived alongside the Lean sources for full reproducibility.
+
+\section*{Use of AI tools}
+The Lean~4 formalizations, C++ workbench programs, and manuscript text were developed with the assistance of large language models. Every theorem statement is machine-checked by the Lean~4 kernel, and all numerical tables and figures are reproduced directly from the archived workbench outputs.
+
+\begin{thebibliography}{99}
+
+\bibitem{ArzenoGilbreath}
+L.~Arzeno, \emph{Gilbreath's conjecture for random models in Lean~4: the Chase--Hunter--Tao theorems, growing-wheel Cram\'er--Granville models, and left-edge absorption}, preprint, December 2026.
+
+\bibitem{CHT}
+Z.~Chase, Z.~Hunter and T.~Tao, \emph{Gilbreath's conjecture: a Cram\'er random model and a deterministic analysis}, arXiv:2607.08712v1, 2026.
+
+\bibitem{Chowla}
+S.~Chowla, \emph{The Riemann Hypothesis and Hilbert's Tenth Problem}, Gordon and Breach, New York, 1965.
+
+\bibitem{HardyLittlewood}
+G.~H.~Hardy and J.~E.~Littlewood, \emph{Some problems of `Partitio numerorum'; III: On the expression of a number as a sum of primes}, Acta Math. \textbf{44} (1923), 1--70.
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich, \emph{The Lean~4 theorem prover and programming language}, in: CADE~28, Lecture Notes in Comput. Sci. \textbf{12699}, Springer, 2021, 625--635.
+
+\bibitem{Mathlib}
+The mathlib Community, \emph{The Lean mathematical library}, in: CPP 2020, ACM, 2020, 367--381.
+
+\end{thebibliography}
+
+\end{document}

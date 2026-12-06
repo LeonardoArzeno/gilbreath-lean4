@@ -1,0 +1,24 @@
+inicio Sun 12/06/2026 10:11:07.38
+=== PORTAO A (bloco1 em 1e8, 32 fios) ===
+[crivo 1e8] [3, 1e+08] 1a_met=3001133 primos (239101 gemeos), 2a_met=2760321 primos, a_ult=49999991, sinal=-1 | 0.1 s
+[1e8 s= 0 dmin= 2] mov=0 desl=0 cont=0 zeros=201211 Q=0.011 f1/2=0.00229 (91.7Hz) v1/6=-0.49dB v1/3=-0.49dB lin=0 (0Hz +0.0dB) | 16s
+[1e8 s= 8 dmin=18] mov=2736645 desl=113412 cont=6301 zeros=0 Q=1.055 f1/2=0.00136 (54.5Hz) v1/6=+1.48dB v1/3=+1.48dB lin=0 (0Hz +0.0dB) | 16s
+[1e8 s= 1 dmin= 4] mov=225579 desl=4 cont=1 zeros=0 Q=4.315 f1/2=0.00274 (109.5Hz) v1/6=+17.82dB v1/3=+17.82dB lin=28 (13333Hz +17.9dB) | 20s
+BLOCO1_OK | tempo total 20.7 s
+=== PORTAO B (bloco2 em 1e8, 1 fio vs 32 fios) ===
+bloco2_continuo_dc: Xmax=100000000, fios=32, base=1239 primos
+PORTAO 1e8 (1 fio vs 32 fios): pi=5761455 pi2=440312 sum_abs=32428299372 sum_dc=102166620 -> PASSA
+  [X=     10000000] pi=      664579 pi2=     58980 | A/H=4.2080 | |D|/H=7.165e-02 | D=3.984e+07
+  [X=    100000000] pi=     5761455 pi2=    440312 | A/H=4.3637 | |D|/H=1.375e-02 | D=1.022e+08
+FINAL X=100000000: pi=5761455 pi2=440312 ident_fail=0 | tempo 0.5 s | BLOCO2_OK
+=== PORTAO C (bloco3 em N=1000 e P(7..19), 32 fios) ===
+[Buchstab N=  1000] rho1=0.96842 rho2=0.94060 rho2/rho1^2=1.00295 | last_band(1)=111.0% last_band(2)=112.3% | 0.0s
+[Chowla B_1000] LL=-0.00007 LP=-0.00052 PL=+0.00047 PP=+0.00022 tot=+0.00010 | PP bands=(-0.00858,+0.00929,-0.00082,+0.00033) | 0.1s
+[Roda P( 7)=       210] S_left=+516 S_mid=-12 S_right=+516 (pal=1) | |S1|/Sabs=0.648855 (*sqrt(tM)=2.513) | 0.0s
+[Roda P(11)=      2310] S_left=+516 S_mid=-12 S_right=+516 (pal=1) | |S1|/Sabs=0.043038 (*sqrt(tM)=0.500) | 0.0s
+[Roda P(13)=     30030] S_left=-11280 S_mid=+12 S_right=-11280 (pal=1) | |S1|/Sabs=0.056629 (*sqrt(tM)=2.182) | 0.0s
+[Roda P(17)=    510510] S_left=-30972 S_mid=-12 S_right=-30972 (pal=1) | |S1|/Sabs=0.007563 (*sqrt(tM)=1.129) | 0.0s
+[Roda P(19)=   9699690] S_left=+160428 S_mid=-12 S_right=+160428 (pal=1) | |S1|/Sabs=0.001747 (*sqrt(tM)=1.075) | 0.0s
+BLOCO3_OK | tempo total 0.2 s
+TODOS_PORTOES_ARTIGO2_OK
+fim    Sun 12/06/2026 10:11:28.80

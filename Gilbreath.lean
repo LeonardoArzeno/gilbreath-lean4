@@ -1,0 +1,12 @@
+import Gilbreath.TeoremaInverso
+import Gilbreath.Persistencia
+import Gilbreath.BaseCombinatoria
+import Gilbreath.CriterioDeterministico
+import Gilbreath.LinhasDoCodigo
+import Gilbreath.CortesNosPrimos
+import Gilbreath.ContagemTorres
+import Gilbreath.FugaGeometrica
+import Gilbreath.CramerGranville
+import Gilbreath.AbsorcaoCaixa
+import Gilbreath.RodaCrescente
+import Gilbreath.CaixaEstrutura

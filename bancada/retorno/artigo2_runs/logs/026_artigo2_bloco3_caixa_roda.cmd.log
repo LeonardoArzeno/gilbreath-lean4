@@ -1,0 +1,21 @@
+portoes ok; rodando Bloco 3 com 32 fios
+inicio Sun 12/06/2026 10:44:41.22
+[Buchstab N=  1000] rho1=0.96842 rho2=0.94060 rho2/rho1^2=1.00295 | last_band(1)=111.0% last_band(2)=112.3% | 0.0s
+[Buchstab N=  3000] rho1=0.95644 rho2=0.92490 rho2/rho1^2=1.01108 | last_band(1)=111.8% last_band(2)=115.3% | 0.0s
+[Buchstab N= 10000] rho1=0.94618 rho2=0.89929 rho2/rho1^2=1.00450 | last_band(1)=111.6% last_band(2)=112.4% | 0.1s
+[Buchstab N= 30000] rho1=0.93897 rho2=0.88441 rho2/rho1^2=1.00311 | last_band(1)=111.0% last_band(2)=111.8% | 0.4s
+[Buchstab N=100000] rho1=0.93337 rho2=0.87348 rho2/rho1^2=1.00263 | last_band(1)=110.8% last_band(2)=111.5% | 4.2s
+[Chowla B_1000] LL=-0.00007 LP=-0.00052 PL=+0.00047 PP=+0.00022 tot=+0.00010 | PP bands=(-0.00858,+0.00929,-0.00082,+0.00033) | 0.1s
+[Chowla B_3000] LL=-0.00008 LP=-0.00006 PL=+0.00012 PP=+0.00029 tot=+0.00027 | PP bands=(-0.00450,+0.00522,-0.00040,-0.00003) | 0.2s
+[Chowla B_10000] LL=+0.00003 LP=+0.00007 PL=+0.00004 PP=-0.00009 tot=+0.00005 | PP bands=(-0.00179,+0.00181,-0.00008,-0.00003) | 1.4s
+[Chowla B_30000] LL=-0.00002 LP=+0.00003 PL=-0.00001 PP=+0.00004 tot=+0.00004 | PP bands=(-0.00020,+0.00021,+0.00001,+0.00002) | 12.2s
+[Roda P( 7)=       210] S_left=+516 S_mid=-12 S_right=+516 (pal=1) | |S1|/Sabs=0.648855 (*sqrt(tM)=2.513) | 0.0s
+[Roda P(11)=      2310] S_left=+516 S_mid=-12 S_right=+516 (pal=1) | |S1|/Sabs=0.043038 (*sqrt(tM)=0.500) | 0.0s
+[Roda P(13)=     30030] S_left=-11280 S_mid=+12 S_right=-11280 (pal=1) | |S1|/Sabs=0.056629 (*sqrt(tM)=2.182) | 0.0s
+[Roda P(17)=    510510] S_left=-30972 S_mid=-12 S_right=-30972 (pal=1) | |S1|/Sabs=0.007563 (*sqrt(tM)=1.129) | 0.0s
+[Roda P(19)=   9699690] S_left=+160428 S_mid=-12 S_right=+160428 (pal=1) | |S1|/Sabs=0.001747 (*sqrt(tM)=1.075) | 0.0s
+[Roda P(23)= 223092870] S_left=+2482596 S_mid=-12 S_right=+2482596 (pal=1) | |S1|/Sabs=0.001029 (*sqrt(tM)=2.901) | 0.2s
+[Roda P(29)=6469693230] S_left=+18642960 S_mid=+12 S_right=+18642960 (pal=1) | |S1|/Sabs=0.000240 (*sqrt(tM)=3.517) | 1.0s
+BLOCO3_OK | tempo total 19.9 s
+rc=0
+fim    Sun 12/06/2026 10:45:01.10
