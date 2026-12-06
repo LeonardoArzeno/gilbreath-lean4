@@ -141,4 +141,4 @@ manuscript.
 
 ## Citation
 
-Please cite the archived release (Zenodo DOI to be added after the first release) and the two manuscripts in `paper/`.
+Please cite the archived release, [doi:10.5281/zenodo.24897426](https://doi.org/10.5281/zenodo.24897426) (v1.0.0), and the two manuscripts in `paper/`.
