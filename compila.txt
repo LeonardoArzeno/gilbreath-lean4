@@ -9,7 +9,7 @@ O script compila, nesta ordem, gerando cada .olean em .lake\build\lib\lean\Gilbr
 
   TeoremaInverso -> Persistencia -> BaseCombinatoria -> CriterioDeterministico
   LinhasDoCodigo -> CortesNosPrimos -> ContagemTorres -> FugaGeometrica
-  CramerGranville -> AbsorcaoCaixa -> RodaCrescente -> CaixaEstrutura
+  CramerGranville -> AbsorcaoCaixa -> FugaLocal -> RodaCrescente -> CaixaEstrutura
 
 e depois Gilbreath.lean (importa todos) e Verificacao.lean (imprime os axiomas dos teoremas
 principais; saída esperada: só propext, Classical.choice, Quot.sound).
@@ -35,7 +35,8 @@ Dependências entre módulos:
   FugaGeometrica         <- ContagemTorres
   CramerGranville        <- FugaGeometrica, LinhasDoCodigo
   AbsorcaoCaixa          <- CortesNosPrimos, CramerGranville
-  RodaCrescente          <- CramerGranville
+  FugaLocal              <- CramerGranville
+  RodaCrescente          <- FugaLocal
   CaixaEstrutura         <- CramerGranville
 
 Medido em 06/12/2026: todos os 12 módulos com rc = 0, sem avisos, sem `sorry`.

@@ -10,7 +10,7 @@ New-Item -ItemType Directory -Force .lake\build\lib\lean\Gilbreath | Out-Null
 $modulos = @(
   'TeoremaInverso', 'Persistencia', 'BaseCombinatoria', 'CriterioDeterministico',
   'LinhasDoCodigo', 'CortesNosPrimos', 'ContagemTorres', 'FugaGeometrica', 'CramerGranville',
-  'AbsorcaoCaixa', 'RodaCrescente', 'CaixaEstrutura'
+  'AbsorcaoCaixa', 'FugaLocal', 'RodaCrescente', 'CaixaEstrutura'
 )
 
 $falhou = $false

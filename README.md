@@ -27,6 +27,8 @@ Accompanying manuscripts:
 | Number of twin units per period, `t(P(z)) = ∏_{3≤p≤z} (p − 2)` | `tRoda_eq_Z`, `tRoda_primorial` | `CramerGranville` |
 | **New:** Gilbreath a.s. for the fixed wheel model, every starting residue | `gilbreath_roda`, `gilbreath_roda_primorial` | `CramerGranville` |
 | **New:** Gilbreath a.s. for the growing primorial wheel `M_k = P(k+3) → ∞` | `liftFibra_compat`, `medida_epoca_uniforme`, `gilbreath_roda_primorial_crescente` | `RodaCrescente` |
+| Local escape on the wheel: `P(H ∈ A) ≤ 1 − p(1−p)^(G+1)` when every window of `G+1` unit indices contains a twin start | `fuga_local`, `fuga_frente_local`, `fuga_tras_local`, `G2`, `Jac` | `FugaLocal` |
+| Growing wheel under `4 (G_k + 1) ≤ log²(T_k + 1)` and `J_k ≤ 2 (2 + log(T_k + 1))`; the original hypothesis is the special case `SistemaEpocas.ofLog` | `gilbreath_roda_crescente`, `gilbreath_roda_primorial_local` | `RodaCrescente` |
 | **New:** Left-edge absorption theorem and `W_{P(z)}` antipodal zeros | `teorema_absorcao_borda_esquerda`, `teorema_absorcao_palavra_circular`, `ducci_zeros_antipodas_par` | `AbsorcaoCaixa` |
 | **New:** Oscillating-signal DC asymmetry, `2 C₂` wheel ratio, `p > N^{2/3}` cofactor, Chowla bilinear `(P, P)` | `cancelamento_dc_implica_infinitos_minimos`, `razao_densidades_roda`, `ultima_faixa_cofator_primo`, `chowla_canal_PP_bilinear` | `CaixaEstrutura` |
 | Elementary constraints on the actual prime gap array (depths ≤ 2) | `B1`–`B7`, `ponte_palavra_circular_caixa` | `TeoremaInverso`, `CortesNosPrimos` |
@@ -34,7 +36,7 @@ Accompanying manuscripts:
 All 80 audited theorems in `Verificacao.lean` depend only on the standard axioms `propext`, `Classical.choice`, `Quot.sound`.
 There is no `sorry` and no compiler warning.
 
-**Not claimed.** Gilbreath's conjecture for the actual primes, the Twin Prime Conjecture, Hardy–Littlewood, and Chowla remain open. The growing-wheel theorem requires `4 M_k ≤ 2 + log(T_k + 1)` (`z_n ≲ log log n`), slower than Granville's scale `z_n = (log n)^{1 - o(1)}`, and resamples the CRT fiber uniformly at each epoch boundary. Section 2 of CHT (Theorem 1.4) and Remark 4.5 are not formalized.
+**Not claimed.** Gilbreath's conjecture for the actual primes, the Twin Prime Conjecture, Hardy–Littlewood, and Chowla remain open. The growing-wheel theorem requires `4 (G_k + 1) ≤ log²(T_k + 1)` and `J_k ≤ 2 (2 + log(T_k + 1))`, where `G_k` is a twin window and `J_k` a unit-gap cap of the wheel `M_k`; with the trivial values `G_k = φ(M_k) − 1`, `J_k = M_k` this is implied by `4 M_k ≤ 2 + log(T_k + 1)` (`z_n ≲ log log n`). No bound on `G2(P(z))` or `Jac(P(z))` is formalized, so no sieve level beyond `log log n` is claimed in Lean; Granville's scale `z_n = (log n)^{1 - o(1)}` is not reached, and the model resamples the CRT fiber uniformly at each epoch boundary. Section 2 of CHT (Theorem 1.4) and Remark 4.5 are not formalized.
 
 ## The wheel model in one paragraph
 
@@ -61,9 +63,10 @@ reversal under a uniform starting residue.
 | `FugaGeometrica` | 590 | geometric law, escape lemmas, finite products, tails |
 | `CramerGranville` | 808 | Theorem 1.2 and the fixed-wheel model |
 | `AbsorcaoCaixa` | 662 | left-edge absorption theorem and `W_{P(z)}` symmetries |
-| `RodaCrescente` | 1494 | CRT fiber lifting, epoch stationarity, growing primorial wheel |
+| `FugaLocal` | 304 | local escape on the wheel, twin windows `G2`, unit-gap cap `Jac` |
+| `RodaCrescente` | 1703 | CRT fiber lifting, epoch stationarity, growing primorial wheel |
 | `CaixaEstrutura` | 575 | complete-box DC asymmetry, `2 C₂` wheel ratio, final band, Chowla `(P, P)` |
-| **Total (12 modules)** | **8236** | **80 audited theorems in `Verificacao.lean`** |
+| **Total (13 modules)** | **8749** | **80 audited theorems in `Verificacao.lean`**; 25 more declarations in `VerificacaoLocal.lean` |
 
 Identifiers are in Portuguese: *fuga* = escape, *torre* = tower, *roda* = wheel, *lacuna* = gap,
 *crivo* = sieve, *bloco bom* = good block, *herança* = inheritance, *cauda* = tail.
@@ -71,9 +74,10 @@ Identifiers are in Portuguese: *fuga* = escape, *torre* = tower, *roda* = wheel,
 ## Repository layout
 
 ```
-Gilbreath/            the 12 Lean modules (imported by Gilbreath.lean)
+Gilbreath/            the 13 Lean modules (imported by Gilbreath.lean)
 Gilbreath.lean        root file
 Verificacao.lean      prints the axioms of the 80 main theorems
+VerificacaoLocal.lean prints statements and axioms of the local-escape declarations
 compila_tudo.ps1      builds everything module by module (PowerShell); compila.txt: same steps, in Portuguese
 Complementos/         two standalone Lean files used by Paper 2 (AcaoNosPares, DicionarioRaizMista)
 paper/                the two manuscripts (.tex, .pdf), their figures, and the figure generator
@@ -91,7 +95,7 @@ The verification reported in the papers was done with the PowerShell script, fro
 powershell -ExecutionPolicy Bypass -File .\compila_tudo.ps1
 ```
 
-The script compiles all 12 modules in dependency order with `lake env lean`, writes the `.olean`
+The script compiles all 13 modules in dependency order with `lake env lean`, writes the `.olean`
 files to `.lake/build/lib/lean/`, then compiles `Gilbreath.lean` (imports everything) and
 `Verificacao.lean`, which prints the axioms of all 80 main theorems. It takes about four minutes on a
 desktop PC once Mathlib is available. The order and the one-module-at-a-time commands are also listed
