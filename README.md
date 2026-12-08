@@ -142,3 +142,12 @@ manuscript.
 ## Citation
 
 Please cite the archived release, [doi:10.5281/zenodo.24897426](https://doi.org/10.5281/zenodo.24897426) (v1.0.0), and the two manuscripts in `paper/`.
+
+## Zenodo records and commits
+
+Each Zenodo record below corresponds to the source state of the commit next to it.
+
+| Zenodo record | Commit |
+|---|---|
+| [10.5281/zenodo.24897426](https://doi.org/10.5281/zenodo.24897426) (v1.0.0, Lean 4 formalization) | [`1b58e1225e984097cfa2990d08393d42c34714fb`](https://github.com/LeonardoArzeno/gilbreath-lean4/tree/1b58e1225e984097cfa2990d08393d42c34714fb) (tag `v1.0.0`) |
+| [10.5281/zenodo.24898544](https://doi.org/10.5281/zenodo.24898544) (oscillating prime-gap signal manuscript) | [`1b58e1225e984097cfa2990d08393d42c34714fb`](https://github.com/LeonardoArzeno/gilbreath-lean4/tree/1b58e1225e984097cfa2990d08393d42c34714fb) (tag `v1.0.0`) |
