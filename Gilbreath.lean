@@ -8,5 +8,6 @@ import Gilbreath.ContagemTorres
 import Gilbreath.FugaGeometrica
 import Gilbreath.CramerGranville
 import Gilbreath.AbsorcaoCaixa
+import Gilbreath.FugaLocal
 import Gilbreath.RodaCrescente
 import Gilbreath.CaixaEstrutura

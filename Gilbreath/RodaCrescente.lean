@@ -13,15 +13,26 @@ O que este arquivo prova (zero `sorry`, axiomas padrão):
    uniformemente o resíduo para a fibra compatível em `U_{M (k + 1)}`.
 3. `medida_epoca_uniforme` : para toda época `k`, o estado de entrada `sIni k` tem distribuição
    exatamente uniforme em `ZMod (phi (M k))` e é independente de todas as fibras e saltos futuros.
-4. `fugaCondicional_epoca` : para toda época `k` com `4 * M k ≤ 2 + log (T k + 1)` e todo `n`,
-   `XE` satisfaz `FugaCondicional` com escape ativo em `[T k, min n (T (k + 1)))`.
+4. `fugaCondicional_epoca` : para toda época `k` e todo `n`, `XE` satisfaz `FugaCondicional` com
+   escape local `1 - p (1 - p)^(G k + 1)` ativo em `[T k, min n (T (k + 1)))` (`FugaLocal`).
 5. `gilbreath_roda_crescente_unif` e `gilbreath_roda_crescente` : quase certamente (tanto sob
    resto inicial uniforme quanto para TODO resto inicial determinístico `r₀ : ZMod (phi (M 0))`),
    a diagonal esquerda de Gilbreath de `XE` cai em `{0, 1}` após finitas linhas.
 6. `gilbreath_roda_primorial_crescente` : instanciação explícita com `M k = P(k + 3)`, provando
    que todo primo `p` eventualmente divide o módulo da roda e a Conjectura de Gilbreath vale q.c.
+
+Hipóteses de tamanho (versão com fuga local). Em vez de `4 * M k ≤ 2 + log (T k + 1)` (v1.0.0),
+`SistemaEpocas` pede duas condições mais fracas, expressas por uma janela gêmea `G k`
+(`JanelaGemea`) e por uma cota `J k` para a lacuna entre unidades (`LacunaMax`):
+`4 * (G k + 1) ≤ log (T k + 1) ^ 2` e `J k ≤ 2 * (2 + log (T k + 1))`; `3 ∣ M k` não é mais
+necessário. A fuga vem de `FugaLocal`: `1 - p (1 - p)^(G k + 1)`, `p = pCramer i`, em vez de
+`1 - 1 / (2 * M k)`; na época ativa isto é `≤ 1 - pCramer n / √(n + 1)` (`fator_fuga_ge`), o que
+ainda vence a contagem de torres (`cota_torres_polilog`, agora com `exp (-n / (4 L √(n + 1)))`).
+`SistemaEpocas.ofLog` recupera a hipótese original (`G = φ - 1`, `J = M`), de modo que os itens 5–6
+acima são obtidos com o mesmo enunciado, e a §7 acrescenta `sistemaPrimorialLocal`, cujas épocas
+são ditadas por `G2` e `Jac`.
 -/
-import Gilbreath.CramerGranville
+import Gilbreath.FugaLocal
 import Mathlib.Data.ZMod.Units
 import Mathlib.Tactic
 
@@ -155,21 +166,26 @@ end FibrasCRT
 
 /-! ## 2. Sistema de épocas crescentes e o processo `XE` -/
 
-/-- Um sistema de épocas com módulos crescentes `M k` (`0 < M k`, `6 ∣ M k`, `M k ∣ M (k + 1)`)
+/-- Um sistema de épocas com módulos crescentes `M k` (`0 < M k`, `2 ∣ M k`, `M k ∣ M (k + 1)`)
 em intervalos `[T k, T (k + 1))` satisfazendo `T 0 = 0`, `2 ≤ T 1`, `2 * T k ≤ T (k + 1)` e, para
-toda época `k ≥ 1`, a condição `4 * M k ≤ 2 + log (T k + 1)` (que garante fuga de Bernoulli `≥ 1/2`
-e cauda polilogarítmica sob `pCramer`). -/
+toda época `k ≥ 1`, as condições locais `4 * (G k + 1) ≤ log (T k + 1) ^ 2` (fuga local
+`≥ p / √(T k + 1)` sob `pCramer`, com `G k` uma janela gêmea da roda `M k`) e `J k ≤ 2 * (2 + log (T k + 1))` (cauda
+polilogarítmica, com `J k` uma cota para a lacuna entre unidades consecutivas). -/
 structure SistemaEpocas where
   M : ℕ → ℕ
   hpos : ∀ k, 0 < M k
   h2 : ∀ k, 2 ∣ M k
-  h3 : ∀ k, 3 ∣ M k
   hdiv : ∀ k, M k ∣ M (k + 1)
   T : ℕ → ℕ
   hT0 : T 0 = 0
   hT1 : 2 ≤ T 1
   hTdouble : ∀ k, 2 * T k ≤ T (k + 1)
-  hM_le_log : ∀ k, 1 ≤ k → 4 * (M k : ℝ) ≤ 2 + Real.log ((T k : ℝ) + 1)
+  G : ℕ → ℕ
+  hG : ∀ k, JanelaGemea (M k) (G k)
+  J : ℕ → ℕ
+  hJ : ∀ k, LacunaMax (M k) (J k)
+  hG_le_log : ∀ k, 1 ≤ k → 4 * ((G k : ℝ) + 1) ≤ Real.log ((T k : ℝ) + 1) ^ 2
+  hJ_le_log : ∀ k, 1 ≤ k → (J k : ℝ) ≤ 2 * (2 + Real.log ((T k : ℝ) + 1))
 
 namespace SistemaEpocas
 
@@ -371,6 +387,9 @@ lemma XE_depende (t : ℕ) {ω₁ ω₂ : S.ΩGlobal}
   rw [hs, hsum, hK t le_rfl]
 
 lemma XE_le (t : ℕ) (ω : S.ΩGlobal) : S.XE t ω ≤ S.M (S.ep t) * (ω.2.2 t + 1) := H_le _ _ _
+
+lemma XE_le_J (t : ℕ) (ω : S.ΩGlobal) : 2 * S.XE t ω ≤ S.J (S.ep t) * (ω.2.2 t + 1) :=
+  H_le_of_lacuna _ (S.hJ (S.ep t)) _ _
 
 /-! ## 3. Estacionariedade uniforme de `sIni k` e reversão temporal na época `k` -/
 
@@ -803,49 +822,29 @@ lemma fuga_restrita_epoca (k N i : ℕ) (hi : i < N) (ρ : ℝ) (hρ0 : 0 ≤ ρ
   · intro a K v; exact hAi a.1 _ K v
   · intro q; exact hbound (ext q)
 
-/-- **Fuga condicional na época ativa `k ≥ 1`**: para todo `k ≥ 1` e todo `n`, `XE` satisfaz
-`FugaCondicional` com escape `1 - 1 / (2 * M k)` em todo `i ∈ [T k, min n (T (k + 1)))` e `1` fora! -/
-theorem fugaCondicional_epoca (k : ℕ) (hk : 1 ≤ k) (n : ℕ) :
+/-- **Fuga condicional na época `k`**: para todo `k` e todo `n`, `XE` satisfaz `FugaCondicional` com
+escape `1 - p (1 - p)^(G k + 1)`, `p = pCramer i`, em todo `i ∈ [T k, min n (T (k + 1)))` e `1` fora
+(fuga local: basta um par gêmeo de unidades a distância `≤ G k` em índices; nenhuma hipótese de
+tamanho é usada aqui). -/
+theorem fugaCondicional_epoca (k : ℕ) (n : ℕ) :
     FugaCondicional S.μGlobal S.XE
-      (fun i => if S.T k ≤ i ∧ i < S.T (k + 1) then 1 - 1 / (2 * (S.M k : ℝ)) else 1) n := by
-  have hMpos : (0 : ℝ) < S.M k := by exact_mod_cast S.hpos k
-  have hM6 : 6 ≤ S.M k := Nat.le_of_dvd (S.hpos k) (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide) (S.h2 k) (S.h3 k))
-  have hρ0 : 0 ≤ 1 - 1 / (2 * (S.M k : ℝ)) := by
-    have hM6' : (6 : ℝ) ≤ S.M k := by exact_mod_cast hM6
-    have : (1 : ℝ) ≤ 2 * S.M k := by linarith
-    rw [sub_nonneg, div_le_one (by positivity)]; exact this
-  have hρ1 : 1 - 1 / (2 * (S.M k : ℝ)) ≤ 1 := by
-    have : (0 : ℝ) ≤ 1 / (2 * S.M k) := by positivity
-    linarith
-  have hbern_k : ∀ i, S.T k ≤ i →
-      1 - (tRoda (S.M k) / phi (S.M k) : ℝ) * (1 - (pCramer i : ℝ)) ^ phi (S.M k) ≤
-        1 - 1 / (2 * (S.M k : ℝ)) := by
-    intro i hi
-    have ht1 : (1 : ℝ) ≤ tRoda (S.M k) := by exact_mod_cast tRoda_pos (S.M k) (S.hpos k) (S.h2 k)
-    have hφ_le_M : (phi (S.M k) : ℝ) ≤ S.M k := by exact_mod_cast Nat.count_le (p := Un (S.M k))
-    have hφ_pos : (0 : ℝ) < phi (S.M k) := by exact_mod_cast phi_pos (S.M k) (S.hpos k)
-    have hlog_mono : 2 + Real.log ((S.T k : ℝ) + 1) ≤ 2 + Real.log ((i : ℝ) + 1) := by
-      have hi' : (S.T k : ℝ) + 1 ≤ (i : ℝ) + 1 := by exact_mod_cast (show S.T k + 1 ≤ i + 1 by omega)
-      linarith [Real.log_le_log (by positivity) hi']
-    have h4M : 4 * (S.M k : ℝ) ≤ 2 + Real.log ((i : ℝ) + 1) := le_trans (S.hM_le_log k hk) hlog_mono
-    have hφp : (phi (S.M k) : ℝ) * (pCramer i : ℝ) ≤ 1 / 2 := by
-      rw [pCramer_val]
-      have hden : 0 < 2 + Real.log ((i : ℝ) + 1) := by linarith
-      rw [mul_div_assoc', div_le_iff₀ hden]
-      nlinarith
-    have hpow : (1 / 2 : ℝ) ≤ (1 - (pCramer i : ℝ)) ^ phi (S.M k) := by
-      have hb := one_add_mul_le_pow (a := -(pCramer i : ℝ)) (by have := (pCramer i).2.2; linarith) (phi (S.M k))
-      rw [← sub_eq_add_neg] at hb
-      linarith
-    have hfrac : 1 / (S.M k : ℝ) ≤ (tRoda (S.M k) : ℝ) / phi (S.M k) := by
-      rw [div_le_div_iff₀ hMpos hφ_pos]; nlinarith
-    have hprod : 1 / (2 * (S.M k : ℝ)) ≤ (tRoda (S.M k) / phi (S.M k) : ℝ) * (1 - (pCramer i : ℝ)) ^ phi (S.M k) := by
-      calc 1 / (2 * (S.M k : ℝ)) = (1 / (S.M k : ℝ)) * (1 / 2) := by ring
-        _ ≤ ((tRoda (S.M k) : ℝ) / phi (S.M k)) * (1 - (pCramer i : ℝ)) ^ phi (S.M k) :=
-            mul_le_mul hfrac hpow (by norm_num) (by positivity)
-    linarith
-  refine ⟨fun i _ => by split_ifs; exact hρ0; norm_num,
-          fun i _ => by split_ifs; exact hρ1; norm_num, ?_, ?_⟩
+      (fun i => if S.T k ≤ i ∧ i < S.T (k + 1)
+        then 1 - (pCramer i : ℝ) * (1 - (pCramer i : ℝ)) ^ (S.G k + 1) else 1) n := by
+  have hpq : ∀ i : ℕ, 0 ≤ (pCramer i : ℝ) * (1 - (pCramer i : ℝ)) ^ (S.G k + 1) ∧
+      (pCramer i : ℝ) * (1 - (pCramer i : ℝ)) ^ (S.G k + 1) ≤ 1 := by
+    intro i
+    have h0 : 0 ≤ (pCramer i : ℝ) := (pCramer i).2.1
+    have h1 : (pCramer i : ℝ) ≤ 1 := (pCramer i).2.2
+    have hq0 : 0 ≤ (1 - (pCramer i : ℝ)) ^ (S.G k + 1) := pow_nonneg (by linarith) _
+    have hq1 : (1 - (pCramer i : ℝ)) ^ (S.G k + 1) ≤ 1 := pow_le_one₀ (by linarith) (by linarith)
+    have := mul_le_mul h1 hq1 hq0 zero_le_one
+    exact ⟨mul_nonneg h0 hq0, by linarith⟩
+  have hρ0 : ∀ i : ℕ, 0 ≤ 1 - (pCramer i : ℝ) * (1 - (pCramer i : ℝ)) ^ (S.G k + 1) :=
+    fun i => by linarith [(hpq i).2]
+  have hρ1 : ∀ i : ℕ, 1 - (pCramer i : ℝ) * (1 - (pCramer i : ℝ)) ^ (S.G k + 1) ≤ 1 :=
+    fun i => by linarith [(hpq i).1]
+  refine ⟨fun i _ => by split_ifs; exact hρ0 i; norm_num,
+          fun i _ => by split_ifs; exact hρ1 i; norm_num, ?_, ?_⟩
   · intro i hi B A hB hA hsep
     by_cases hin : S.T k ≤ i ∧ i < S.T (k + 1)
     · rw [if_pos hin]
@@ -950,7 +949,7 @@ theorem fugaCondicional_epoca (k : ℕ) (hk : 1 ≤ k) (n : ℕ) :
         have hK' : (S.PsiEp k i (r, F, K)).2.2 = K := rfl
         rw [hF', hK', hx]
       rw [hpre_Ee]
-      refine S.fuga_restrita_epoca k N i hiN _ hρ0 (S.PsiEp k i ⁻¹' Be)
+      refine S.fuga_restrita_epoca k N i hiN _ (hρ0 i) (S.PsiEp k i ⁻¹' Be)
         (fun p => {v | H (S.M k) (p.1 - ((v + 1 : ℕ) : ZMod (phi (S.M k)))) v ∈ A (seqDesde (S.PsiEp k i p))})
         ?_ ?_ ?_ ?_ ?_
       · intro r F₁ F₂ K₁ K₂ hF hK
@@ -1003,8 +1002,8 @@ theorem fugaCondicional_epoca (k : ℕ) (hk : 1 ≤ k) (n : ℕ) :
           exact S.XDesde_PsiEp_futuro hi1 hi2 h1 r F K v
         rw [hAeq]
       · intro p
-        exact le_trans (fuga_tras (S.M k) (S.h2 k) (S.h3 k) (pCramer i) (pCramer_ne_zero i) p.1 _ (hsep _))
-          (hbern_k i hi1)
+        exact fuga_tras_local (S.M k) (S.h2 k) (pCramer i) (pCramer_ne_zero i) (S.G k) (S.hG k)
+          p.1 _ (hsep _)
     · rw [if_neg hin, one_mul]
       exact measureReal_mono Set.inter_subset_left
   · intro i hi B A hB hA hsep
@@ -1021,7 +1020,7 @@ theorem fugaCondicional_epoca (k : ℕ) (hk : 1 ≤ k) (n : ℕ) :
         ext ω; simp only [Set.mem_inter_iff, Set.mem_setOf_eq, hXE_i ω]
       rw [hset]
       change (S.μEpoca 0).real _ ≤ _ * (S.μEpoca 0).real B
-      refine S.fuga_restrita_epoca 0 n i hi _ hρ0 B
+      refine S.fuga_restrita_epoca 0 n i hi _ (hρ0 i) B
         (fun ω => {v | H (S.M k) (pos_i ω) v ∈ A (fun t => S.XE t ω)}) ?_ ?_ ?_ ?_ ?_
       · intro r F₁ F₂ K₁ K₂ hF hK
         exact hB (r, F₁, K₁) (r, F₂, K₂) (fun t ht => S.XE_depende t rfl
@@ -1062,10 +1061,40 @@ theorem fugaCondicional_epoca (k : ℕ) (hk : 1 ≤ k) (n : ℕ) :
             (fun j hj => Function.update_of_ne (by omega) _ _))
         rw [hpos, hAeq]
       · intro ω
-        exact le_trans (fuga_frente (S.M k) (S.h2 k) (S.h3 k) (pCramer i) (pCramer_ne_zero i) (pos_i ω) _ (hsep _))
-          (hbern_k i hi1)
+        exact fuga_frente_local (S.M k) (S.h2 k) (pCramer i) (pCramer_ne_zero i) (S.G k) (S.hG k)
+          (pos_i ω) _ (hsep _)
     · rw [if_neg hin, one_mul]
       exact measureReal_mono Set.inter_subset_left
+
+/-- **Fator de fuga na época `k ≥ 1`**: como `4 (G k + 1) ≤ log² (T k + 1)`, vale
+`(1 - pCramer i)^(G k + 1) ≥ exp (-log (T k + 1) / 2) = (T k + 1)^(-1/2)` para todo `i ≥ T k`. -/
+lemma fator_fuga_ge (k : ℕ) (hk : 1 ≤ k) (i : ℕ) (hi : S.T k ≤ i) :
+    Real.exp (-(Real.log ((S.T k : ℝ) + 1) / 2)) ≤ (1 - (pCramer i : ℝ)) ^ (S.G k + 1) := by
+  have hT2 : (2 : ℝ) ≤ S.T k := by exact_mod_cast S.T_pos hk
+  have hG := S.hG_le_log k hk
+  have hlog_mono : Real.log ((S.T k : ℝ) + 1) ≤ Real.log ((i : ℝ) + 1) :=
+    Real.log_le_log (by positivity) (by exact_mod_cast (show S.T k + 1 ≤ i + 1 by omega))
+  have hℓ0 : 0 < Real.log ((S.T k : ℝ) + 1) := Real.log_pos (by linarith)
+  have hpi : (pCramer i : ℝ) ≤ 2 / (2 + Real.log ((S.T k : ℝ) + 1)) := by
+    rw [pCramer_val]
+    exact div_le_div_of_nonneg_left (by norm_num) (by linarith) (by linarith)
+  generalize Real.log ((S.T k : ℝ) + 1) = ℓ at hG hℓ0 hpi ⊢
+  have h2ℓ : (2 + ℓ) ≠ 0 := by linarith
+  have hpT1 : 2 / (2 + ℓ) < 1 := by rw [div_lt_one (by linarith)]; linarith
+  have hq : 1 - 2 / (2 + ℓ) = ℓ / (2 + ℓ) := by
+    rw [eq_div_iff h2ℓ, sub_mul, div_mul_cancel₀ _ h2ℓ]; ring
+  have hratio : 2 / (2 + ℓ) / (1 - 2 / (2 + ℓ)) = 2 / ℓ := by
+    rw [hq, div_div_eq_mul_div, div_mul_cancel₀ _ h2ℓ]
+  have h1 := exp_neg_le_pow (2 / (2 + ℓ)) hpT1 (S.G k + 1)
+  rw [hratio] at h1
+  have h2 : (1 - 2 / (2 + ℓ)) ^ (S.G k + 1) ≤ (1 - (pCramer i : ℝ)) ^ (S.G k + 1) :=
+    pow_le_pow_left₀ (by linarith) (by linarith) _
+  refine le_trans (Real.exp_le_exp.2 ?_) (le_trans h1 h2)
+  have hmul : ((S.G k + 1 : ℕ) : ℝ) * (2 / ℓ) ≤ ℓ / 2 := by
+    rw [mul_div_assoc', div_le_iff₀ hℓ0]
+    push_cast
+    nlinarith
+  linarith
 
 /-! ## 5. Cauda polilogarítmica e Teorema Principal (`gilbreath_roda_crescente`) -/
 
@@ -1122,29 +1151,30 @@ lemma cauda_cramer_log2_ae :
   exact ht
 
 /-- Cota elementar de crescimento polilogarítmico contra potência:
-`log t ≤ 8 * t^(1/8)` para `t ≥ 1` (usando 3 raízes quadradas). -/
-lemma log_le_oitava (t : ℝ) (ht : 1 ≤ t) :
-    Real.log t ≤ 8 * Real.sqrt (Real.sqrt (Real.sqrt t)) := by
-  have h1 : 0 < Real.sqrt (Real.sqrt (Real.sqrt t)) :=
-    Real.sqrt_pos.2 (Real.sqrt_pos.2 (Real.sqrt_pos.2 (by linarith)))
+`log t ≤ 16 * t^(1/16)` para `t ≥ 1` (usando 4 raízes quadradas). -/
+lemma log_le_dezesseis (t : ℝ) (ht : 1 ≤ t) :
+    Real.log t ≤ 16 * Real.sqrt (Real.sqrt (Real.sqrt (Real.sqrt t))) := by
+  have h1 : 0 < Real.sqrt (Real.sqrt (Real.sqrt (Real.sqrt t))) :=
+    Real.sqrt_pos.2 (Real.sqrt_pos.2 (Real.sqrt_pos.2 (Real.sqrt_pos.2 (by linarith))))
   have h2 := Real.log_le_sub_one_of_pos h1
-  rw [Real.log_sqrt (Real.sqrt_nonneg _), Real.log_sqrt (Real.sqrt_nonneg _), Real.log_sqrt (by linarith)] at h2
+  rw [Real.log_sqrt (Real.sqrt_nonneg _), Real.log_sqrt (Real.sqrt_nonneg _),
+    Real.log_sqrt (Real.sqrt_nonneg _), Real.log_sqrt (by linarith)] at h2
   linarith
 
 /-- Cota assintótica principal: para `D n = ⌊(2 + log(n + 1))^4⌋ + 1` e `n` suficientemente grande,
-`2^(D n) * (e * n / D n + e)^(2 * D n) * exp (- n / (8 * (2 + log (n + 1)))) ≤ 1 / (n + 1)^2`. -/
+`2^(D n) * (e * n / D n + e)^(2 * D n) * exp (- n / (4 * (2 + log (n + 1)) * √(n + 1))) ≤ 1 / (n + 1)^2`. -/
 lemma cota_torres_polilog :
     ∃ N₀ : ℕ, ∀ n ≥ N₀,
       let D := Nat.floor ((2 + Real.log ((n : ℝ) + 1)) ^ 4) + 1
       (2 : ℝ) ^ D * (Real.exp 1 * (n : ℝ) / D + Real.exp 1) ^ (2 * D) *
-        Real.exp (-((n : ℝ) / (8 * (2 + Real.log ((n : ℝ) + 1))))) ≤
+        Real.exp (-((n : ℝ) / (4 * (2 + Real.log ((n : ℝ) + 1)) * Real.sqrt ((n : ℝ) + 1)))) ≤
         1 / ((n : ℝ) + 1) ^ 2 := by
-  obtain ⟨N₀, hN₀⟩ := exists_nat_gt ((10 ^ 9 : ℝ) ^ 4 + 16)
+  obtain ⟨N₀, hN₀⟩ := exists_nat_gt ((10 ^ 10 : ℝ) ^ 8 + 16)
   refine ⟨N₀, fun n hn => ?_⟩
   dsimp only
   set L : ℝ := 2 + Real.log ((n : ℝ) + 1)
   set D : ℕ := Nat.floor (L ^ 4) + 1
-  have hn_ge : (10 ^ 9 : ℝ) ^ 4 + 16 < (n : ℝ) := lt_of_lt_of_le hN₀ (by exact_mod_cast hn)
+  have hn_ge : (10 ^ 10 : ℝ) ^ 8 + 16 < (n : ℝ) := lt_of_lt_of_le hN₀ (by exact_mod_cast hn)
   have hn1 : (1 : ℝ) ≤ (n : ℝ) + 1 := by linarith
   have hlog0 : 0 ≤ Real.log ((n : ℝ) + 1) := Real.log_nonneg hn1
   have hL2 : 2 ≤ L := by dsimp [L]; linarith
@@ -1178,24 +1208,30 @@ lemma cota_torres_polilog :
           rw [← Real.exp_nat_mul, ← Real.exp_nat_mul]
       _ = Real.exp (3 * L * D) := by
           rw [← Real.exp_add]; congr 1; push_cast; ring
-  set u := Real.sqrt (Real.sqrt (Real.sqrt ((n : ℝ) + 1)))
-  have hu1 : 1 ≤ u := Real.one_le_sqrt.2 (Real.one_le_sqrt.2 (Real.one_le_sqrt.2 hn1))
-  have hu8 : u ^ 8 = (n : ℝ) + 1 := by
-    have h1 : u ^ 2 = Real.sqrt (Real.sqrt ((n : ℝ) + 1)) := Real.sq_sqrt (Real.sqrt_nonneg _)
-    have h2 : (u ^ 2) ^ 2 = Real.sqrt ((n : ℝ) + 1) := by rw [h1]; exact Real.sq_sqrt (Real.sqrt_nonneg _)
-    have h3 : ((u ^ 2) ^ 2) ^ 2 = (n : ℝ) + 1 := by rw [h2]; exact Real.sq_sqrt (by linarith)
-    linarith [show ((u ^ 2) ^ 2) ^ 2 = u ^ 8 by ring]
-  have hu_gt : (10 ^ 9 : ℝ) < u ^ 2 := by
-    have h1 : (10 ^ 9 : ℝ) ^ 4 < (u ^ 2) ^ 4 := by
-      have : (u ^ 2) ^ 4 = u ^ 8 := by ring
-      rw [this, hu8]; linarith
+  -- `v = (n + 1)^(1/16)`, so `v^8 = √(n + 1)` and `v^16 = n + 1`
+  set v := Real.sqrt (Real.sqrt (Real.sqrt (Real.sqrt ((n : ℝ) + 1))))
+  have hv8 : v ^ 8 = Real.sqrt ((n : ℝ) + 1) := by
+    have h1 : v ^ 2 = Real.sqrt (Real.sqrt (Real.sqrt ((n : ℝ) + 1))) := Real.sq_sqrt (Real.sqrt_nonneg _)
+    have h2 : (v ^ 2) ^ 2 = Real.sqrt (Real.sqrt ((n : ℝ) + 1)) := by rw [h1]; exact Real.sq_sqrt (Real.sqrt_nonneg _)
+    have h3 : ((v ^ 2) ^ 2) ^ 2 = Real.sqrt ((n : ℝ) + 1) := by rw [h2]; exact Real.sq_sqrt (Real.sqrt_nonneg _)
+    linarith [show ((v ^ 2) ^ 2) ^ 2 = v ^ 8 by ring]
+  have hv16 : v ^ 16 = (n : ℝ) + 1 := by
+    have h4 : (v ^ 8) ^ 2 = (n : ℝ) + 1 := by rw [hv8]; exact Real.sq_sqrt (by linarith)
+    linarith [show (v ^ 8) ^ 2 = v ^ 16 by ring]
+  have hv_gt : (10 ^ 10 : ℝ) < v ^ 2 := by
+    have h1 : (10 ^ 10 : ℝ) ^ 8 < (v ^ 2) ^ 8 := by
+      have : (v ^ 2) ^ 8 = v ^ 16 := by ring
+      rw [this, hv16]; linarith
     by_contra hle; push Not at hle
-    have := pow_le_pow_left₀ (by positivity) hle 4
+    have := pow_le_pow_left₀ (by positivity) hle 8
     linarith
-  have hL_le : L ≤ 10 * u := by
-    have := log_le_oitava ((n : ℝ) + 1) hn1
-    dsimp [L, u]; linarith
-  have hexp_cmp : 8 * L * (3 * L * D + 2 * L) ≤ (n : ℝ) := by
+  have hv1 : 1 ≤ v :=
+    Real.one_le_sqrt.2 (Real.one_le_sqrt.2 (Real.one_le_sqrt.2 (Real.one_le_sqrt.2 hn1)))
+  have hL_le : L ≤ 18 * v := by
+    have := log_le_dezesseis ((n : ℝ) + 1) hn1
+    dsimp [L, v]; linarith
+  have hspos : 0 < Real.sqrt ((n : ℝ) + 1) := Real.sqrt_pos.2 (by linarith)
+  have hexp_cmp : 4 * L * Real.sqrt ((n : ℝ) + 1) * (3 * L * D + 2 * L) ≤ (n : ℝ) := by
     have h1 : 3 * L * D + 2 * L ≤ 8 * L ^ 5 := by
       have hL4 : (1 : ℝ) ≤ L ^ 4 := le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) hL2 4)
       have hL5 : L ≤ L ^ 5 := by
@@ -1206,28 +1242,37 @@ lemma cota_torres_polilog :
         calc L * D ≤ L * (2 * L ^ 4) := mul_le_mul_of_nonneg_left hD_le (by linarith)
           _ = 2 * L ^ 5 := by ring
       linarith
-    have h2 : 8 * L * (3 * L * D + 2 * L) ≤ 64 * L ^ 6 := by
-      calc 8 * L * (3 * L * D + 2 * L) ≤ 8 * L * (8 * L ^ 5) :=
-            mul_le_mul_of_nonneg_left h1 (by linarith)
-        _ = 64 * L ^ 6 := by ring
-    have h3 : L ^ 6 ≤ (10 * u) ^ 6 := pow_le_pow_left₀ (by linarith) hL_le 6
-    have h4 : 64 * (10 * u) ^ 6 ≤ u ^ 8 / 2 := by
-      have h5 : 64 * (10 * u) ^ 6 = 64 * 10 ^ 6 * u ^ 6 := by ring
-      have h6 : u ^ 8 = u ^ 6 * u ^ 2 := by ring
+    have hv8nn : 0 ≤ v ^ 8 := by rw [hv8]; exact hspos.le
+    have h2 : 4 * L * Real.sqrt ((n : ℝ) + 1) * (3 * L * D + 2 * L) ≤ 32 * L ^ 6 * v ^ 8 := by
+      rw [← hv8]
+      calc 4 * L * v ^ 8 * (3 * L * D + 2 * L) ≤ 4 * L * v ^ 8 * (8 * L ^ 5) :=
+            mul_le_mul_of_nonneg_left h1 (mul_nonneg (by linarith) hv8nn)
+        _ = 32 * L ^ 6 * v ^ 8 := by ring
+    have h3 : L ^ 6 ≤ (18 * v) ^ 6 := pow_le_pow_left₀ (by linarith) hL_le 6
+    have h7 : 32 * L ^ 6 * v ^ 8 ≤ 32 * (18 * v) ^ 6 * v ^ 8 :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h3 (by norm_num)) hv8nn
+    have h4 : 32 * (18 * v) ^ 6 * v ^ 8 ≤ v ^ 16 / 2 := by
+      have h5 : 32 * (18 * v) ^ 6 * v ^ 8 = 32 * 18 ^ 6 * v ^ 14 := by ring
+      have h6 : v ^ 16 = v ^ 14 * v ^ 2 := by ring
       rw [h5, h6]
-      have hu6 : 0 < u ^ 6 := by positivity
-      nlinarith
+      have hv14 : 0 < v ^ 14 := by positivity
+      nlinarith [mul_pos hv14 (sub_pos.2 hv_gt)]
     linarith
-  have hexp_le : 3 * L * D - (n : ℝ) / (8 * L) ≤ -(2 * Real.log ((n : ℝ) + 1)) := by
-    have hdiv : 3 * L * D + 2 * L ≤ (n : ℝ) / (8 * L) := by
-      rw [le_div_iff₀ (by linarith)]; linarith
+  have hexp_le : 3 * L * D - (n : ℝ) / (4 * L * Real.sqrt ((n : ℝ) + 1)) ≤
+      -(2 * Real.log ((n : ℝ) + 1)) := by
+    have hdiv : 3 * L * D + 2 * L ≤ (n : ℝ) / (4 * L * Real.sqrt ((n : ℝ) + 1)) := by
+      rw [le_div_iff₀ (mul_pos (by linarith) hspos)]
+      have hcomm : (3 * L * D + 2 * L) * (4 * L * Real.sqrt ((n : ℝ) + 1)) =
+          4 * L * Real.sqrt ((n : ℝ) + 1) * (3 * L * D + 2 * L) := by ring
+      rw [hcomm]; exact hexp_cmp
     dsimp [L] at hdiv ⊢
     linarith
   calc (2 : ℝ) ^ D * (Real.exp 1 * (n : ℝ) / D + Real.exp 1) ^ (2 * D) *
-        Real.exp (-((n : ℝ) / (8 * L)))
-      ≤ Real.exp (3 * L * D) * Real.exp (-((n : ℝ) / (8 * L))) :=
+        Real.exp (-((n : ℝ) / (4 * L * Real.sqrt ((n : ℝ) + 1))))
+      ≤ Real.exp (3 * L * D) * Real.exp (-((n : ℝ) / (4 * L * Real.sqrt ((n : ℝ) + 1)))) :=
         mul_le_mul_of_nonneg_right hcomb (Real.exp_nonneg _)
-    _ = Real.exp (3 * L * D - (n : ℝ) / (8 * L)) := by rw [← Real.exp_add]; ring_nf
+    _ = Real.exp (3 * L * D - (n : ℝ) / (4 * L * Real.sqrt ((n : ℝ) + 1))) := by
+        rw [← Real.exp_add, sub_eq_add_neg]
     _ ≤ Real.exp (-(2 * Real.log ((n : ℝ) + 1))) := Real.exp_le_exp.2 hexp_le
     _ = 1 / ((n : ℝ) + 1) ^ 2 := by
         rw [show -(2 * Real.log ((n : ℝ) + 1)) = -Real.log (((n : ℝ) + 1) ^ 2) by
@@ -1286,21 +1331,28 @@ theorem gilbreath_roda_crescente_unif :
       have hKt_L : (ω.2.2 t : ℝ) ≤ (2 + Real.log ((n : ℝ) + 1)) ^ 2 :=
         le_trans hKt (pow_le_pow_left₀ (by have := Real.log_nonneg ht1'; linarith)
           (by linarith) 2)
-      have hM_le : (S.M (S.ep t) : ℝ) ≤ 2 + Real.log ((n : ℝ) + 1) := by
+      have hX_le : (S.XE t ω : ℝ) ≤ (2 + Real.log ((n : ℝ) + 1)) * ((ω.2.2 t : ℝ) + 1) := by
+        have hK0 : (0 : ℝ) ≤ (ω.2.2 t : ℝ) + 1 := by positivity
         by_cases he0 : S.ep t = 0
-        · rw [he0]; linarith
-        · have h1 := S.hM_le_log (S.ep t) (by omega)
+        · have h0 : (S.XE t ω : ℝ) ≤ (S.M (S.ep t) : ℝ) * ((ω.2.2 t : ℝ) + 1) := by
+            exact_mod_cast S.XE_le t ω
+          rw [he0] at h0
+          have hB0 : (0 : ℝ) ≤ B₀ := Nat.cast_nonneg _
+          exact le_trans h0 (mul_le_mul_of_nonneg_right (by linarith) hK0)
+        · have h1 := S.hJ_le_log (S.ep t) (by omega)
           have hT_le : S.T (S.ep t) ≤ n := le_trans (S.T_ep_le t) ht.le
           have hlog_T : Real.log ((S.T (S.ep t) : ℝ) + 1) ≤ Real.log ((n : ℝ) + 1) :=
             Real.log_le_log (by positivity) (by exact_mod_cast (show S.T (S.ep t) + 1 ≤ n + 1 by omega))
-          have hMnn : (0 : ℝ) ≤ S.M (S.ep t) := Nat.cast_nonneg _
+          have h2 : 2 * (S.XE t ω : ℝ) ≤ (S.J (S.ep t) : ℝ) * ((ω.2.2 t : ℝ) + 1) := by
+            exact_mod_cast S.XE_le_J t ω
+          have h3 : (S.J (S.ep t) : ℝ) * ((ω.2.2 t : ℝ) + 1) ≤
+              2 * (2 + Real.log ((n : ℝ) + 1)) * ((ω.2.2 t : ℝ) + 1) :=
+            mul_le_mul_of_nonneg_right (by linarith) hK0
           linarith
-      have hX_le : (S.XE t ω : ℝ) ≤ (S.M (S.ep t) : ℝ) * ((ω.2.2 t : ℝ) + 1) := by
-        exact_mod_cast S.XE_le t ω
-      have hL3 : (S.M (S.ep t) : ℝ) * ((ω.2.2 t : ℝ) + 1) ≤ (2 + Real.log ((n : ℝ) + 1)) ^ 4 := by
+      have hL3 : (2 + Real.log ((n : ℝ) + 1)) * ((ω.2.2 t : ℝ) + 1) ≤ (2 + Real.log ((n : ℝ) + 1)) ^ 4 := by
         set L := 2 + Real.log ((n : ℝ) + 1)
-        have h1 : (S.M (S.ep t) : ℝ) * ((ω.2.2 t : ℝ) + 1) ≤ L * (L ^ 2 + 1) :=
-          mul_le_mul hM_le (by linarith) (by positivity) (by linarith)
+        have h1 : L * ((ω.2.2 t : ℝ) + 1) ≤ L * (L ^ 2 + 1) :=
+          mul_le_mul_of_nonneg_left (by linarith) (by linarith)
         have h2 : L * (L ^ 2 + 1) ≤ L ^ 4 := by
           have : L ^ 2 + 1 ≤ L ^ 3 := by nlinarith
           calc L * (L ^ 2 + 1) ≤ L * L ^ 3 := mul_le_mul_of_nonneg_left this (by linarith)
@@ -1352,50 +1404,95 @@ theorem gilbreath_roda_crescente_unif :
         omega
     obtain ⟨ks, hks1, hTks_lt, hcard⟩ := hex_active
     have hD_ge1 : 1 ≤ D_of n := Nat.succ_le_succ (Nat.zero_le _)
-    have hprop := proposicao_4_1_geral hn_pos hD_ge1 (S.fugaCondicional_epoca ks hks1 n)
+    have hprop := proposicao_4_1_geral hn_pos hD_ge1 (S.fugaCondicional_epoca ks n)
     set A := (range n).filter (fun i => S.T ks ≤ i ∧ i < S.T (ks + 1))
-    have hMks_pos : (0 : ℝ) < S.M ks := by exact_mod_cast S.hpos ks
-    have hMks6 : 6 ≤ S.M ks := Nat.le_of_dvd (S.hpos ks)
-      (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide) (S.h2 ks) (S.h3 ks))
-    have hbase_nn : 0 ≤ 1 - 1 / (2 * (S.M ks : ℝ)) := by
-      have : (6 : ℝ) ≤ S.M ks := by exact_mod_cast hMks6
-      rw [sub_nonneg, div_le_one (by positivity)]; linarith
-    have hprod_eq : ∏ i ∈ range n,
-        (if S.T ks ≤ i ∧ i < S.T (ks + 1) then 1 - 1 / (2 * (S.M ks : ℝ)) else 1) =
-        (1 - 1 / (2 * (S.M ks : ℝ))) ^ A.card := by
+    have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg _
+    have hlogn : 0 ≤ Real.log ((n : ℝ) + 1) := Real.log_nonneg (by linarith)
+    have hLpos : 0 < 2 + Real.log ((n : ℝ) + 1) := by linarith
+    have hs_pos : 0 < Real.sqrt ((n : ℝ) + 1) := Real.sqrt_pos.2 (by linarith)
+    have hs1 : 1 ≤ Real.sqrt ((n : ℝ) + 1) := Real.one_le_sqrt.2 (by linarith)
+    -- uniform escape on the active epoch: `c = pCramer n / √(n + 1)`
+    obtain ⟨c, hc⟩ : ∃ c : ℝ, c = 2 / (2 + Real.log ((n : ℝ) + 1)) * (1 / Real.sqrt ((n : ℝ) + 1)) :=
+      ⟨_, rfl⟩
+    have h2L : 2 / (2 + Real.log ((n : ℝ) + 1)) ≤ 1 := by rw [div_le_one hLpos]; linarith
+    have h2L0 : 0 ≤ 2 / (2 + Real.log ((n : ℝ) + 1)) := (div_pos (by norm_num) hLpos).le
+    have hinv0 : 0 ≤ 1 / Real.sqrt ((n : ℝ) + 1) := (div_pos one_pos hs_pos).le
+    have hinv1 : 1 / Real.sqrt ((n : ℝ) + 1) ≤ 1 := by rw [div_le_one hs_pos]; exact hs1
+    have hc0 : 0 ≤ c := by rw [hc]; exact mul_nonneg h2L0 hinv0
+    have hc1 : c ≤ 1 := by
+      rw [hc]
+      have := mul_le_mul h2L hinv1 hinv0 zero_le_one
+      linarith
+    have hp_ge : ∀ i < n, 2 / (2 + Real.log ((n : ℝ) + 1)) ≤ (pCramer i : ℝ) := by
+      intro i hi
+      rw [pCramer_val]
+      have h0 : 0 ≤ Real.log ((i : ℝ) + 1) :=
+        Real.log_nonneg (by have := Nat.cast_nonneg (α := ℝ) i; linarith)
+      have hle : Real.log ((i : ℝ) + 1) ≤ Real.log ((n : ℝ) + 1) :=
+        Real.log_le_log (by positivity) (by exact_mod_cast (show i + 1 ≤ n + 1 by omega))
+      exact div_le_div_of_nonneg_left (by norm_num) (by linarith) (by linarith)
+    have hq_ge : ∀ i, S.T ks ≤ i →
+        1 / Real.sqrt ((n : ℝ) + 1) ≤ (1 - (pCramer i : ℝ)) ^ (S.G ks + 1) := by
+      intro i hi
+      refine le_trans ?_ (S.fator_fuga_ge ks hks1 i hi)
+      have hTn : Real.log ((S.T ks : ℝ) + 1) ≤ Real.log ((n : ℝ) + 1) :=
+        Real.log_le_log (by positivity) (by exact_mod_cast (show S.T ks + 1 ≤ n + 1 by omega))
+      have hsq : Real.exp (-(Real.log ((n : ℝ) + 1) / 2)) = 1 / Real.sqrt ((n : ℝ) + 1) := by
+        rw [Real.exp_neg, Real.exp_half, Real.exp_log (by linarith), one_div]
+      rw [← hsq]
+      exact Real.exp_le_exp.2 (by linarith)
+    have hprod_le : ∏ i ∈ range n,
+        (if S.T ks ≤ i ∧ i < S.T (ks + 1)
+          then 1 - (pCramer i : ℝ) * (1 - (pCramer i : ℝ)) ^ (S.G ks + 1) else 1) ≤
+        (1 - c) ^ A.card := by
       rw [← Finset.prod_filter]
-      simp only [A, Finset.prod_const]
-    have h1m_exp : 1 - 1 / (2 * (S.M ks : ℝ)) ≤ Real.exp (-(1 / (2 * (S.M ks : ℝ)))) := by
-      linarith [Real.add_one_le_exp (-(1 / (2 * (S.M ks : ℝ))))]
-    have hpow_exp : (1 - 1 / (2 * (S.M ks : ℝ))) ^ A.card ≤
-        Real.exp (-((A.card : ℝ) / (2 * (S.M ks : ℝ)))) := by
-      calc (1 - 1 / (2 * (S.M ks : ℝ))) ^ A.card
-          ≤ (Real.exp (-(1 / (2 * (S.M ks : ℝ))))) ^ A.card := pow_le_pow_left₀ hbase_nn h1m_exp _
-        _ = Real.exp ((A.card : ℝ) * -(1 / (2 * (S.M ks : ℝ)))) := (Real.exp_nat_mul _ _).symm
-        _ = Real.exp (-((A.card : ℝ) / (2 * (S.M ks : ℝ)))) := by ring_nf
-    have hsqrt_exp : Real.sqrt ((1 - 1 / (2 * (S.M ks : ℝ))) ^ A.card) ≤
-        Real.exp (-((n : ℝ) / (8 * (2 + Real.log ((n : ℝ) + 1))))) := by
-      have h1 : Real.sqrt ((1 - 1 / (2 * (S.M ks : ℝ))) ^ A.card) ≤
-          Real.sqrt (Real.exp (-((A.card : ℝ) / (2 * (S.M ks : ℝ))))) :=
-        Real.sqrt_le_sqrt hpow_exp
+      have hconst : (1 - c) ^ A.card = ∏ _i ∈ A, (1 - c) := by rw [Finset.prod_const]
+      rw [hconst]
+      refine Finset.prod_le_prod (fun i _ => ?_) (fun i hi => ?_)
+      · have h0 : 0 ≤ (pCramer i : ℝ) := (pCramer i).2.1
+        have h1 : (pCramer i : ℝ) ≤ 1 := (pCramer i).2.2
+        have hq0 : 0 ≤ (1 - (pCramer i : ℝ)) ^ (S.G ks + 1) := pow_nonneg (by linarith) _
+        have hq1 : (1 - (pCramer i : ℝ)) ^ (S.G ks + 1) ≤ 1 := pow_le_one₀ (by linarith) (by linarith)
+        have := mul_le_mul h1 hq1 hq0 zero_le_one
+        linarith
+      · have hmem := Finset.mem_filter.1 hi
+        have hin : i < n := Finset.mem_range.1 hmem.1
+        have hcle : c ≤ (pCramer i : ℝ) * (1 - (pCramer i : ℝ)) ^ (S.G ks + 1) := by
+          rw [hc]
+          exact mul_le_mul (hp_ge i hin) (hq_ge i hmem.2.1) hinv0 (pCramer i).2.1
+        linarith
+    have hpow_exp : (1 - c) ^ A.card ≤ Real.exp (-((A.card : ℝ) * c)) := by
+      calc (1 - c) ^ A.card
+          ≤ (Real.exp (-c)) ^ A.card :=
+            pow_le_pow_left₀ (by linarith) (by linarith [Real.add_one_le_exp (-c)]) _
+        _ = Real.exp ((A.card : ℝ) * -c) := (Real.exp_nat_mul _ _).symm
+        _ = Real.exp (-((A.card : ℝ) * c)) := by ring_nf
+    have hsqrt_exp : Real.sqrt (∏ i ∈ range n,
+        (if S.T ks ≤ i ∧ i < S.T (ks + 1)
+          then 1 - (pCramer i : ℝ) * (1 - (pCramer i : ℝ)) ^ (S.G ks + 1) else 1)) ≤
+        Real.exp (-((n : ℝ) / (4 * (2 + Real.log ((n : ℝ) + 1)) * Real.sqrt ((n : ℝ) + 1)))) := by
+      have h1 : Real.sqrt (∏ i ∈ range n,
+          (if S.T ks ≤ i ∧ i < S.T (ks + 1)
+            then 1 - (pCramer i : ℝ) * (1 - (pCramer i : ℝ)) ^ (S.G ks + 1) else 1)) ≤
+          Real.sqrt (Real.exp (-((A.card : ℝ) * c))) :=
+        Real.sqrt_le_sqrt (le_trans hprod_le hpow_exp)
       rw [← Real.exp_half] at h1
       refine le_trans h1 (Real.exp_le_exp.2 ?_)
-      have hM_log : 4 * (S.M ks : ℝ) ≤ 2 + Real.log ((n : ℝ) + 1) := by
-        have h1' := S.hM_le_log ks hks1
-        have hlog' : Real.log ((S.T ks : ℝ) + 1) ≤ Real.log ((n : ℝ) + 1) :=
-          Real.log_le_log (by positivity) (by exact_mod_cast (show S.T ks + 1 ≤ n + 1 by omega))
-        linarith
       have hc' : (n : ℝ) ≤ 4 * (A.card : ℝ) := by exact_mod_cast hcard
-      have hLpos : 0 < 2 + Real.log ((n : ℝ) + 1) := by linarith
-      have hstep1 : (n : ℝ) / (8 * (2 + Real.log ((n : ℝ) + 1))) ≤ (A.card : ℝ) / (2 * (2 + Real.log ((n : ℝ) + 1))) := by
-        rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith
-      have hstep2 : (A.card : ℝ) / (2 * (2 + Real.log ((n : ℝ) + 1))) ≤ (A.card : ℝ) / (4 * (S.M ks : ℝ)) := by
-        rw [div_le_div_iff₀ (by positivity) (by positivity)]
-        have hA0 : (0 : ℝ) ≤ A.card := Nat.cast_nonneg _
-        nlinarith
-      have hhalf : -((A.card : ℝ) / (2 * (S.M ks : ℝ))) / 2 = -((A.card : ℝ) / (4 * (S.M ks : ℝ))) := by ring
+      have hLs : 0 < (2 + Real.log ((n : ℝ) + 1)) * Real.sqrt ((n : ℝ) + 1) := mul_pos hLpos hs_pos
+      have hhalf : (A.card : ℝ) * c / 2 =
+          (A.card : ℝ) / ((2 + Real.log ((n : ℝ) + 1)) * Real.sqrt ((n : ℝ) + 1)) := by
+        rw [hc, div_mul_div_comm, mul_one]
+        generalize (2 + Real.log ((n : ℝ) + 1)) * Real.sqrt ((n : ℝ) + 1) = W
+        ring
+      have hkey : (n : ℝ) / (4 * (2 + Real.log ((n : ℝ) + 1)) * Real.sqrt ((n : ℝ) + 1)) ≤
+          (A.card : ℝ) * c / 2 := by
+        rw [hhalf, div_le_div_iff₀ (mul_pos (mul_pos (by norm_num) hLpos) hs_pos) hLs]
+        calc (n : ℝ) * ((2 + Real.log ((n : ℝ) + 1)) * Real.sqrt ((n : ℝ) + 1))
+            ≤ (4 * (A.card : ℝ)) * ((2 + Real.log ((n : ℝ) + 1)) * Real.sqrt ((n : ℝ) + 1)) :=
+              mul_le_mul_of_nonneg_right hc' hLs.le
+          _ = (A.card : ℝ) * (4 * (2 + Real.log ((n : ℝ) + 1)) * Real.sqrt ((n : ℝ) + 1)) := by ring
       linarith
-    rw [hprod_eq] at hprop
     have hcomb_nn : 0 ≤ (2 : ℝ) ^ D_of n * (Real.exp 1 * (n : ℝ) / D_of n + Real.exp 1) ^ (2 * D_of n) := by
       positivity
     exact le_trans (le_trans hprop (mul_le_mul_of_nonneg_left hsqrt_exp hcomb_nn)) (hN₀ n hn_N0)
@@ -1437,40 +1534,75 @@ end SistemaEpocas
 
 /-! ## 6. Instanciação explícita: roda primorial crescente `M k = P(k + 3)` (todo primo entra na roda!) -/
 
+/-- A hipótese original `4 * M k ≤ 2 + log (T k + 1)` dá um `SistemaEpocas`: janela gêmea
+`G k = φ(M k) - 1` (`janela_phi`) e cota de lacuna `J k = M k` (`lacuna_M`); de fato
+`4 φ ≤ 4 M ≤ 2 + ℓ ≤ ℓ²` pois `ℓ = log (T k + 1) ≥ 2`. -/
+noncomputable def SistemaEpocas.ofLog (M : ℕ → ℕ) (hpos : ∀ k, 0 < M k) (h2 : ∀ k, 2 ∣ M k)
+    (hdiv : ∀ k, M k ∣ M (k + 1)) (T : ℕ → ℕ) (hT0 : T 0 = 0) (hT1 : 2 ≤ T 1)
+    (hTdouble : ∀ k, 2 * T k ≤ T (k + 1))
+    (hM_le_log : ∀ k, 1 ≤ k → 4 * (M k : ℝ) ≤ 2 + Real.log ((T k : ℝ) + 1)) : SistemaEpocas where
+  M := M
+  hpos := hpos
+  h2 := h2
+  hdiv := hdiv
+  T := T
+  hT0 := hT0
+  hT1 := hT1
+  hTdouble := hTdouble
+  G k := phi (M k) - 1
+  hG k := by
+    haveI : NeZero (M k) := ⟨(hpos k).ne'⟩
+    exact janela_phi (M k) (h2 k)
+  J k := M k
+  hJ k := lacuna_M (M k) (hpos k)
+  hG_le_log k hk := by
+    have h := hM_le_log k hk
+    have hφ : 1 ≤ phi (M k) := phi_pos (M k) (hpos k)
+    have hφM : (phi (M k) : ℝ) ≤ M k := by exact_mod_cast Nat.count_le (p := Un (M k))
+    have hM1 : (1 : ℝ) ≤ M k := by exact_mod_cast hpos k
+    have hcast : ((phi (M k) - 1 : ℕ) : ℝ) + 1 = (phi (M k) : ℝ) := by
+      rw [Nat.cast_sub hφ]; push_cast; ring
+    rw [hcast]
+    generalize Real.log ((T k : ℝ) + 1) = ℓ at h ⊢
+    nlinarith [mul_nonneg (show (0 : ℝ) ≤ ℓ - 2 by linarith) (show (0 : ℝ) ≤ ℓ + 1 by linarith)]
+  hJ_le_log k hk := by
+    have h := hM_le_log k hk
+    have hM0 : (0 : ℝ) ≤ M k := Nat.cast_nonneg _
+    linarith
+
 /-- Tempos de troca das épocas para `M k = P(k + 3)`: `T 0 = 0`, `T (k + 1) = max (2 * T k) (⌈exp (4 * P(k + 4))⌉ + 2)`. -/
 noncomputable def TPrimorial : ℕ → ℕ
   | 0 => 0
   | k + 1 => max (2 * TPrimorial k) (Nat.ceil (Real.exp (4 * (primorial (k + 4) : ℝ))) + 2)
 
 /-- Sistema de épocas explícito com módulos primoriais `M k = P(k + 3)`. -/
-noncomputable def sistemaPrimorial : SistemaEpocas where
-  M k := primorial (k + 3)
-  hpos k := primorial_pos (k + 3)
-  h2 k := (Nat.prime_two.dvd_primorial_iff).2 (by omega)
-  h3 k := (Nat.prime_three.dvd_primorial_iff).2 (by omega)
-  hdiv k := primorial_dvd_primorial (by omega)
-  T := TPrimorial
-  hT0 := rfl
-  hT1 := by simp only [TPrimorial]; exact le_trans (by omega) (le_max_right _ _)
-  hTdouble k := le_max_left _ _
-  hM_le_log k hk := by
-    obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
-    have hT_ge : Real.exp (4 * (primorial (m + 4) : ℝ)) ≤ (TPrimorial (m + 1) : ℝ) + 1 := by
-      have h1 : Nat.ceil (Real.exp (4 * (primorial (m + 4) : ℝ))) ≤ TPrimorial (m + 1) := by
-        simp only [TPrimorial]; exact le_trans (Nat.le_add_right _ 2) (le_max_right _ _)
-      have h2 := Nat.le_ceil (Real.exp (4 * (primorial (m + 4) : ℝ)))
-      have h3 : (Nat.ceil (Real.exp (4 * (primorial (m + 4) : ℝ))) : ℝ) ≤ TPrimorial (m + 1) := by
-        exact_mod_cast h1
-      linarith
-    have hlog : 4 * (primorial (m + 4) : ℝ) ≤ Real.log ((TPrimorial (m + 1) : ℝ) + 1) :=
-      (Real.le_log_iff_exp_le (by positivity)).2 hT_ge
-    have heq : m + 1 + 3 = m + 4 := by omega
-    rw [heq]; linarith
+noncomputable def sistemaPrimorial : SistemaEpocas :=
+  SistemaEpocas.ofLog (fun k => primorial (k + 3)) (fun k => primorial_pos (k + 3))
+    (fun k => (Nat.prime_two.dvd_primorial_iff).2 (by omega))
+    (fun k => primorial_dvd_primorial (by omega))
+    TPrimorial rfl
+    (by simp only [TPrimorial]; exact le_trans (by omega) (le_max_right _ _))
+    (fun k => le_max_left _ _)
+    (fun k hk => by
+      obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
+      have hT_ge : Real.exp (4 * (primorial (m + 4) : ℝ)) ≤ (TPrimorial (m + 1) : ℝ) + 1 := by
+        have h1 : Nat.ceil (Real.exp (4 * (primorial (m + 4) : ℝ))) ≤ TPrimorial (m + 1) := by
+          simp only [TPrimorial]; exact le_trans (Nat.le_add_right _ 2) (le_max_right _ _)
+        have h2 := Nat.le_ceil (Real.exp (4 * (primorial (m + 4) : ℝ)))
+        have h3 : (Nat.ceil (Real.exp (4 * (primorial (m + 4) : ℝ))) : ℝ) ≤ TPrimorial (m + 1) := by
+          exact_mod_cast h1
+        linarith
+      have hlog : 4 * (primorial (m + 4) : ℝ) ≤ Real.log ((TPrimorial (m + 1) : ℝ) + 1) :=
+        (Real.le_log_iff_exp_le (by positivity)).2 hT_ge
+      show 4 * ((primorial (m + 1 + 3) : ℕ) : ℝ) ≤ 2 + Real.log ((TPrimorial (m + 1) : ℝ) + 1)
+      have heq : m + 1 + 3 = m + 4 := by omega
+      rw [heq]; linarith)
 
 /-- **Todo primo eventualmente divide o módulo da roda** em `sistemaPrimorial`. -/
 theorem sistemaPrimorial_todo_primo_entra (p : ℕ) (hp : Nat.Prime p) :
     ∃ k₀, ∀ k ≥ k₀, p ∣ sistemaPrimorial.M k := by
   refine ⟨p, fun k hk => ?_⟩
+  show p ∣ primorial (k + 3)
   exact (hp.dvd_primorial_iff).2 (by omega)
 
 /-- **Corolário explícito (Cramér–Granville primorial crescente, todo resto inicial `r₀`):**
@@ -1481,8 +1613,85 @@ theorem gilbreath_roda_primorial_crescente (r₀ : ZMod (phi (sistemaPrimorial.M
       ∀ᶠ n in atTop, E (fun t => sistemaPrimorial.XE t (r₀, FK)) (n - 1) 0 ≤ 1 :=
   sistemaPrimorial.gilbreath_roda_crescente r₀
 
+/-! ## 7. Roda primorial com épocas ditadas por `G2` e `Jac` (fuga local) -/
+
+/-- Tempos de troca para `M k = P(k + 3)` com a condição local: `T 0 = 0`,
+`T (k + 1) = max (2 * T k) (⌈exp (max (2 * √(G2 (P(k + 4)) + 1)) (Jac (P(k + 4)) / 2))⌉ + 2)`. -/
+noncomputable def TPrimorialLocal : ℕ → ℕ
+  | 0 => 0
+  | k + 1 => max (2 * TPrimorialLocal k)
+      (Nat.ceil (Real.exp (max (2 * Real.sqrt ((G2 (primorial (k + 4)) : ℝ) + 1))
+        ((Jac (primorial (k + 4)) : ℝ) / 2))) + 2)
+
+lemma TPrimorialLocal_log (m : ℕ) :
+    max (2 * Real.sqrt ((G2 (primorial (m + 4)) : ℝ) + 1)) ((Jac (primorial (m + 4)) : ℝ) / 2) ≤
+      Real.log ((TPrimorialLocal (m + 1) : ℝ) + 1) := by
+  rw [Real.le_log_iff_exp_le (by positivity)]
+  have h1 : Nat.ceil (Real.exp (max (2 * Real.sqrt ((G2 (primorial (m + 4)) : ℝ) + 1))
+      ((Jac (primorial (m + 4)) : ℝ) / 2))) ≤ TPrimorialLocal (m + 1) := by
+    simp only [TPrimorialLocal]; exact le_trans (Nat.le_add_right _ 2) (le_max_right _ _)
+  have h2 := Nat.le_ceil (Real.exp (max (2 * Real.sqrt ((G2 (primorial (m + 4)) : ℝ) + 1))
+    ((Jac (primorial (m + 4)) : ℝ) / 2)))
+  have h3 : (Nat.ceil (Real.exp (max (2 * Real.sqrt ((G2 (primorial (m + 4)) : ℝ) + 1))
+      ((Jac (primorial (m + 4)) : ℝ) / 2))) : ℝ) ≤ TPrimorialLocal (m + 1) := by
+    exact_mod_cast h1
+  linarith
+
+/-- Sistema de épocas primorial `M k = P(k + 3)` cujas épocas só dependem da janela gêmea mínima
+`G2 (M k)` e da lacuna máxima `Jac (M k)` da roda (em vez do módulo `M k`). -/
+noncomputable def sistemaPrimorialLocal : SistemaEpocas where
+  M k := primorial (k + 3)
+  hpos k := primorial_pos (k + 3)
+  h2 k := (Nat.prime_two.dvd_primorial_iff).2 (by omega)
+  hdiv k := primorial_dvd_primorial (by omega)
+  T := TPrimorialLocal
+  hT0 := rfl
+  hT1 := by simp only [TPrimorialLocal]; exact le_trans (by omega) (le_max_right _ _)
+  hTdouble k := le_max_left _ _
+  G k := G2 (primorial (k + 3))
+  hG k := janela_G2 (primorial (k + 3)) ((Nat.prime_two.dvd_primorial_iff).2 (by omega))
+  J k := Jac (primorial (k + 3))
+  hJ k := lacuna_Jac (primorial (k + 3)) (primorial_pos (k + 3))
+  hG_le_log k hk := by
+    obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
+    have hlog := TPrimorialLocal_log m
+    have hmax := le_max_left (2 * Real.sqrt ((G2 (primorial (m + 4)) : ℝ) + 1))
+      ((Jac (primorial (m + 4)) : ℝ) / 2)
+    show 4 * ((G2 (primorial (m + 1 + 3)) : ℝ) + 1) ≤ Real.log ((TPrimorialLocal (m + 1) : ℝ) + 1) ^ 2
+    have heq : m + 1 + 3 = m + 4 := by omega
+    rw [heq]
+    have hs := Real.sq_sqrt (show (0 : ℝ) ≤ (G2 (primorial (m + 4)) : ℝ) + 1 by positivity)
+    have hs0 := Real.sqrt_nonneg ((G2 (primorial (m + 4)) : ℝ) + 1)
+    have h2 := le_trans hmax hlog
+    nlinarith [mul_self_le_mul_self (by positivity) h2]
+  hJ_le_log k hk := by
+    obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
+    have hlog := TPrimorialLocal_log m
+    have hmax := le_max_right (2 * Real.sqrt ((G2 (primorial (m + 4)) : ℝ) + 1))
+      ((Jac (primorial (m + 4)) : ℝ) / 2)
+    show (Jac (primorial (m + 1 + 3)) : ℝ) ≤ 2 * (2 + Real.log ((TPrimorialLocal (m + 1) : ℝ) + 1))
+    have heq : m + 1 + 3 = m + 4 := by omega
+    rw [heq]; linarith
+
+/-- **Todo primo eventualmente divide o módulo da roda** em `sistemaPrimorialLocal`. -/
+theorem sistemaPrimorialLocal_todo_primo_entra (p : ℕ) (hp : Nat.Prime p) :
+    ∃ k₀, ∀ k ≥ k₀, p ∣ sistemaPrimorialLocal.M k := by
+  refine ⟨p, fun k hk => ?_⟩
+  show p ∣ primorial (k + 3)
+  exact (hp.dvd_primorial_iff).2 (by omega)
+
+/-- **Roda primorial crescente com épocas locais:** com `M k = P(k + 3)` e tempos de troca
+`TPrimorialLocal` (de ordem `exp (max (2 √(G2 + 1)) (Jac / 2))` em vez de `exp (4 P)`), quase certamente
+a diagonal esquerda de Gilbreath cai em `{0, 1}` após finitas linhas, para todo resto inicial. -/
+theorem gilbreath_roda_primorial_local (r₀ : ZMod (phi (sistemaPrimorialLocal.M 0))) :
+    ∀ᵐ FK ∂(sistemaPrimorialLocal.μFibras.prod μCramer),
+      ∀ᶠ n in atTop, E (fun t => sistemaPrimorialLocal.XE t (r₀, FK)) (n - 1) 0 ≤ 1 :=
+  sistemaPrimorialLocal.gilbreath_roda_crescente r₀
+
 end GilbreathCHT
 
+#print axioms GilbreathCHT.sistemaPrimorialLocal_todo_primo_entra
+#print axioms GilbreathCHT.gilbreath_roda_primorial_local
 #print axioms GilbreathCHT.liftFibra_compat
 #print axioms GilbreathCHT.SistemaEpocas.medida_epoca_uniforme
 #print axioms GilbreathCHT.SistemaEpocas.fugaCondicional_epoca
